@@ -169,6 +169,16 @@ class PublishedMapTest(unittest.TestCase):
                         self.assertEqual(view["data"]["days"], view["days"])
                     else:
                         self.assertEqual(view["data"], [])
+                with patch("published_map._bounded_read", wraps=_bounded_read) as reads:
+                    paired = client.get("/map-preload", params={
+                        "version": older.version, "layer": "detections", "days": 1, "paired": True,
+                    })
+                self.assertEqual(paired.status_code, 200)
+                self.assertEqual(paired.headers["X-Publication-Id"], older.version)
+                self.assertEqual({(view["layer"], view["days"]) for view in paired.json()["views"]}, {
+                    ("detections", 3), ("detections", 5), ("clusters", 3), ("clusters", 5),
+                })
+                self.assertEqual(len(reads.call_args_list), 5)
                 acquire.assert_not_called()
                 derive.assert_not_called()
 

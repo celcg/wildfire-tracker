@@ -145,18 +145,19 @@ def _set_data_freshness_headers(
 
 
 def _map_payload(
-    layer: str, days: int, *, version: str | None = None,
+    layer: str, days: int, *, version: str | None = None, paired: bool = False,
 ) -> Response:
     started_at = perf_counter()
     try:
         store = get_map_store(MAP_SNAPSHOT_DIR, MAP_SNAPSHOT_BUCKET)
         # Reserve the complete worst case before pointer, manifest, or view reads.
-        with store.reserve_request_reads(3 if version is None else 6):
+        reserved_reads = 3 if version is None else 6 - int(paired)
+        with store.reserve_request_reads(reserved_reads):
             publication = store.read(now=datetime.now(timezone.utc), version=version)
             if version is None:
                 content = store.view(publication, layer, days)
             else:
-                content = store.preload(publication, layer=layer, days=days)
+                content = store.preload(publication, layer=layer, days=days, paired=paired)
     except (OSError, ValueError, TypeError, KeyError):
         raise HTTPException(
             503, "Map publication unavailable", headers={"Retry-After": "60"}
@@ -180,10 +181,11 @@ def map_preload(
     version: Annotated[str, Query(pattern=r"^[0-9a-f]{32}$")],
     layer: Literal["detections", "clusters"],
     days: Annotated[int, Query(ge=1, le=5)],
+    paired: bool = False,
 ) -> Response:
     if days not in MAP_DAYS:
         raise HTTPException(422, "Unsupported map window")
-    return _map_payload(layer, days, version=version)
+    return _map_payload(layer, days, version=version, paired=paired)
 
 
 def fires(

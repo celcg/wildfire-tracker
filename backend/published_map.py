@@ -141,7 +141,7 @@ class MapSnapshotStore:
         return content
 
     def preload(
-        self, publication: MapPublication, *, layer: str, days: int
+        self, publication: MapPublication, *, layer: str, days: int, paired: bool = False
     ) -> bytes:
         _artifact_name(layer, days)
         prefix = b'{"version":' + _json(publication.version) + b',"views":['
@@ -149,7 +149,7 @@ class MapSnapshotStore:
         remaining = MAP_MAX_BYTES - len(prefix) - len(b"]}")
         for next_days in MAP_DAYS:
             for next_layer in MAP_LAYERS:
-                if (next_layer, next_days) == (layer, days):
+                if next_days == days and (paired or next_layer == layer):
                     continue
                 entry = (b"," if len(chunks) > 1 else b"") + _json(
                     {"layer": next_layer, "days": next_days}

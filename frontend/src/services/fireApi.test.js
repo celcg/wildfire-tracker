@@ -173,3 +173,19 @@ test("validates a batch as all five other views of the requested publication", a
   payload = { ...payload, views: [views[1], ...views.slice(1)] };
   await assert.rejects(fetchMapPreload(request), (error) => error.kind === "malformed");
 });
+
+test("paired preload reads the other windows and accepts the legacy five-view response", async () => {
+  const view = (layer, days, data) => ({ layer, days, data });
+  const expected = [view("detections", 3, []), view("detections", 5, []),
+    view("clusters", 3, { incidents: [] }), view("clusters", 5, { incidents: [] })];
+  const request = { version: "sample", layer: "detections", days: "1", paired: true };
+  for (const views of [expected, [...expected, view("clusters", 1, { incidents: [] })]]) {
+    globalThis.fetch = async (url) => {
+      assert.match(url, /[&]paired=true$/);
+      return new Response(JSON.stringify({ version: "sample", views }), {
+        headers: { "X-Publication-Id": "sample" },
+      });
+    };
+    assert.deepEqual((await fetchMapPreload(request)).views, expected);
+  }
+});

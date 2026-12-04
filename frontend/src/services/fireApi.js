@@ -179,16 +179,21 @@ export async function fetchIncidents({ days, forceRefresh, signal }) {
   return result;
 }
 
-export async function fetchMapPreload({ version, layer, days, signal }) {
+export async function fetchMapPreload({ version, layer, days, signal, paired = false }) {
   const query = new URLSearchParams({ version, layer, days });
+  if (paired) query.set("paired", "true");
   const result = await requestJson({ path: "/map-preload?" + query, signal });
   const expected = new Set(
     MAP_LAYERS.flatMap(({ id }) =>
       OBSERVATION_WINDOWS.map((window) => id + ":" + window.days),
     ),
   );
-  expected.delete(layer + ":" + days);
   const { version: responseVersion, views } = result.data ?? {};
+  expected.delete(layer + ":" + days);
+  // An older reader may still return the opposite layer for this window.
+  if (paired && views?.length === expected.size - 1) {
+    for (const { id } of MAP_LAYERS) expected.delete(id + ":" + days);
+  }
   if (
     responseVersion !== version ||
     result.publicationId !== version ||
@@ -204,5 +209,9 @@ export async function fetchMapPreload({ version, layer, days, signal }) {
   ) {
     throw new FireApiError("malformed", { requestId: result.requestId });
   }
-  return { views, freshness: result.freshness, publicationId: version };
+  return {
+    views: paired ? views.filter((view) => String(view.days) !== String(days)) : views,
+    freshness: result.freshness,
+    publicationId: version,
+  };
 }

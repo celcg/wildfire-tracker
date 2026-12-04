@@ -52,8 +52,8 @@ function saveEntry(entries, selection, data, result) {
   return entry;
 }
 
-function openPublication(id, anchor, forcePreload = false) {
-  return id ? { id, anchor, forcePreload, controller: null, pending: null } : null;
+function openPublication(id, anchor) {
+  return id ? { id, anchor, paired: false, controller: null, pending: null } : null;
 }
 
 function reportedFreshness(view, currentPublicationId) {
@@ -96,7 +96,7 @@ export function useMapData() {
   const startPreload = useCallback((current) => {
     if (!current || publication.current !== current) return null;
     if (current.pending) return current.pending;
-    if (!current.forcePreload && VIEWS.every((selection) => {
+    if (VIEWS.every((selection) => {
       const entry = readEntry(entries.current, selection);
       return publicationId(entry) === current.id && isFreshCache(entry);
     })) {
@@ -108,6 +108,7 @@ export function useMapData() {
     current.pending = fetchMapPreload({
       version: current.id,
       ...current.anchor,
+      paired: current.paired,
       signal: controller.signal,
     }).then((result) => {
       if (publication.current !== current || controller.signal.aborted) return;
@@ -138,7 +139,7 @@ export function useMapData() {
 
     if (forceRefresh) {
       current?.controller?.abort();
-      publication.current = null;
+      // Keep the last consistent publication available while both views load.
     }
     const controller = new AbortController();
     supersedeRequest(activeRequest, controller);
@@ -155,21 +156,48 @@ export function useMapData() {
         }
       }
 
-      const fetchView = selection.layer === "clusters" ? fetchIncidents : fetchFires;
-      const result = await fetchView({
-        days: selection.days,
-        forceRefresh,
-        signal: controller.signal,
-      });
+      const isClusters = selection.layer === "clusters";
+      const fetchView = isClusters ? fetchIncidents : fetchFires;
+      const fetchOther = isClusters ? fetchFires : fetchIncidents;
+      const options = { days: selection.days, forceRefresh, signal: controller.signal };
+      const active = fetchView(options);
+      const parallel = forceRefresh ? fetchOther(options).catch(() => null) : null;
+      const result = await active;
       if (!isCurrentRequest(activeRequest, controller)) return;
-      if (publication.current?.id !== result.publicationId) {
+
+      if (forceRefresh || publication.current?.id !== result.publicationId) {
         publication.current?.controller?.abort();
-        publication.current = openPublication(result.publicationId, selection, forceRefresh);
+        publication.current = openPublication(result.publicationId, selection);
       }
       const next = saveEntry(entries.current, selection, result.data, result);
+      if (parallel) {
+        const updated = publication.current;
+        const otherSelection = { ...selection, layer: isClusters ? "detections" : "clusters" };
+        const before = readEntry(entries.current, otherSelection);
+
+        const settleOther = parallel.then((other) => {
+          if (controller.signal.aborted || publication.current !== updated ||
+              entries.current.get(viewKey(selection)) !== next) return;
+          if (other && result.publicationId === other.publicationId &&
+              readEntry(entries.current, otherSelection)?.cachedAt === before?.cachedAt) {
+            saveEntry(entries.current, otherSelection, other.data, other);
+            if (updated) updated.paired = true;
+          }
+          if (updated) {
+            // Recover only from the displayed publication if the pointer changed.
+            updated.pending = null;
+            return startPreload(updated);
+          }
+        });
+        if (updated) {
+          updated.controller = controller;
+          updated.pending = settleOther;
+        }
+      }
       commitView({ ...selection, entry: next, loading: false, error: null });
     } catch (error) {
       if (isCurrentRequest(activeRequest, controller)) {
+        controller.abort();
         commitView({ ...selection, entry, loading: false, error });
       }
     } finally {

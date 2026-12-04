@@ -99,8 +99,10 @@ test("renders first detections before one preload and reuses it on switching", a
 test("refresh retains the visible map and ignores a late older publication", async () => {
   const oldBatch = deferred();
   const refresh = deferred();
+  const otherLayer = deferred();
   const newFires = [{ latitude: 43, longitude: -8 }];
   fetchFires.mockResolvedValueOnce(response(fires)).mockReturnValueOnce(refresh.promise);
+  fetchIncidents.mockReturnValueOnce(otherLayer.promise);
   fetchMapPreload
     .mockReturnValueOnce(oldBatch.promise)
     .mockResolvedValueOnce(preload(latestClusters, "b"));
@@ -114,18 +116,47 @@ test("refresh retains the visible map and ignores a late older publication", asy
   expect(result.current.loading).toBe(true);
   expect(fetchMapPreload.mock.calls[0][0].signal.aborted).toBe(true);
   expect(fetchMapPreload).toHaveBeenCalledTimes(1);
+  expect(fetchIncidents).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ days: "1", forceRefresh: true }),
+  );
+  expect(fetchFires.mock.calls.at(-1)[0].signal).toBe(fetchIncidents.mock.calls[0][0].signal);
   await act(async () => refresh.resolve(response(newFires, "b")));
+  expect(result.current.data).toEqual(newFires);
+  await act(async () => otherLayer.resolve(response(olderClusters, "b")));
   expect(result.current.data).toEqual(newFires);
   await paint();
   await paint();
   expect(fetchMapPreload).toHaveBeenLastCalledWith(
-    expect.objectContaining({ version: "b", ...detections }),
+    expect.objectContaining({ version: "b", paired: true, ...detections }),
   );
 
   await act(async () => oldBatch.resolve(preload(olderClusters)));
   await act(() => result.current.loadView(clusters));
   expect(result.current.data).toEqual(latestClusters);
-  expect(fetchIncidents).not.toHaveBeenCalled();
+  expect(fetchIncidents).toHaveBeenCalledTimes(1);
+});
+
+test("refresh uses the pinned layer when publication changes between both requests", async () => {
+  const crossover = deferred();
+  const sameDayClusters = { layer: "clusters", days: "1" };
+  fetchFires.mockResolvedValueOnce(response(fires)).mockResolvedValueOnce(response([], "b"));
+  fetchIncidents.mockResolvedValueOnce(response(olderClusters, "c"));
+  fetchMapPreload.mockReturnValueOnce(crossover.promise);
+  const { result } = renderHook(useMapData);
+  await waitFor(() => expect(result.current.data).toEqual(fires));
+  act(() => { void result.current.loadView(detections, true); });
+  await waitFor(() => expect(fetchMapPreload).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ version: "b", ...detections }),
+  ));
+  expect(result.current.data).toEqual([]);
+  await act(async () => crossover.resolve({
+    ...response(null, "b"),
+    views: [{ ...sameDayClusters, days: 1, data: latestClusters }],
+  }));
+  expect(result.current.data).toEqual([]);
+  await act(() => result.current.loadView(sameDayClusters));
+  expect(result.current.data).toEqual(latestClusters);
+  expect(fetchIncidents).toHaveBeenCalledTimes(1);
 });
 
 test("after a preload fails only the selected combination is fetched", async () => {
