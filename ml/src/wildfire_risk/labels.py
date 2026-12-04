@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Iterable
 
 import pandas as pd
+
+from .industrial import industrial_detection_ids
 
 
 REQUIRED_COLUMNS = frozenset({"h3_cell", "target_date", "confidence"})
@@ -27,6 +29,8 @@ def build_label_panel(
     end_date: date,
     accepted_confidence: frozenset[str],
     excluded_dates: Iterable[date] = (),
+    industrial_review: pd.DataFrame | None = None,
+    policy_cutoff: datetime | None = None,
 ) -> pd.DataFrame:
     """Return one deterministic row per configured cell and UTC date."""
     missing = REQUIRED_COLUMNS - set(detections.columns)
@@ -66,6 +70,14 @@ def build_label_panel(
         .fillna("unknown")
     )
     accepted = normalized.loc[confidence.isin(accepted_confidence)]
+    if industrial_review is not None:
+        if policy_cutoff is None or "detection_id" not in normalized:
+            raise ValueError("Industrial filtering requires detection IDs and a policy cutoff")
+        excluded_ids = industrial_detection_ids(industrial_review, as_of=policy_cutoff)
+        accepted = accepted.loc[~accepted["detection_id"].isin(excluded_ids)]
+    elif policy_cutoff is not None:
+        raise ValueError("A policy cutoff requires an industrial review")
+
     counts = accepted.groupby(["target_date", "h3_cell"]).size()
 
     index = pd.MultiIndex.from_product(
