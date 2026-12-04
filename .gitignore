@@ -34,3 +34,6 @@ skills-lock.json
 # Local ML data and generated artifacts
 ml/data/
 ml/artifacts/
+
+# Local architecture decision map
+/.rederive/map.md

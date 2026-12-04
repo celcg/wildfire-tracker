@@ -1,0 +1,21 @@
+{
+  "displayName": "Wildfire map publication missing for 150 minutes",
+  "documentation": {
+    "mimeType": "text/markdown",
+    "content": "No successful new map publication log has arrived for 150 minutes. Check the Cloud Run Job execution history, Scheduler delivery, job logs, NASA/source freshness, and the private snapshot pointer before taking action. This measures time since the success event, not source_at age."
+  },
+  "combiner": "OR",
+  "enabled": false,
+  "conditions": [
+    {
+      "displayName": "No successful production publication event for 150 minutes",
+      "conditionAbsent": {
+        "filter": "metric.type=\"logging.googleapis.com/user/wildfire_map_publication_success\" AND resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"wildfire-map-publisher\" AND resource.labels.location=\"us-east1\"",
+        "duration": "9000s",
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ]
+}

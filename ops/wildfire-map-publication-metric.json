@@ -1,0 +1,11 @@
+{
+  "name": "wildfire_map_publication_success",
+  "description": "Successful new production map snapshot publications.",
+  "filter": "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"wildfire-map-publisher\" AND resource.labels.location=\"us-east1\" AND jsonPayload.event=\"map.publication.created\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "displayName": "Wildfire map publications"
+  }
+}
