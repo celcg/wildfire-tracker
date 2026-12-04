@@ -71,6 +71,17 @@ NASA_ALLOWED_CONTENT_TYPES = frozenset(
 
 # NASA is never queried more than once per interval by the same API instance.
 CACHE_TTL_SECONDS = 60 * 60
+
+# Optional local publication path for prioritized map reads and batch preload.
+MAP_SNAPSHOT_DIR = os.getenv("MAP_SNAPSHOT_DIR", "")
+MAP_SNAPSHOT_BUCKET = os.getenv("MAP_SNAPSHOT_BUCKET", "")
+MAP_SNAPSHOT_ONLY = os.getenv("MAP_SNAPSHOT_ONLY", "false").lower() in {
+    "1", "true", "yes", "on",
+}
+# Cloud snapshots fail closed unless shared Firestore reservations are enabled.
+MAP_STORAGE_BUDGET_ENABLED = os.getenv(
+    "MAP_STORAGE_BUDGET_ENABLED", "false"
+).lower() in {"1", "true", "yes", "on"}
 # A cold instance with no successful data retries sooner after NASA failures,
 # while the cap prevents an outage from causing sustained upstream traffic.
 NASA_BACKOFF_INITIAL_SECONDS = 60
