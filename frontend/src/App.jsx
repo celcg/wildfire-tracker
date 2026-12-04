@@ -9,20 +9,12 @@ import { IncidentSummary } from "./components/IncidentSummary";
 import { ObservationToolbar } from "./components/ObservationToolbar";
 import { PrivacyNotice } from "./components/PrivacyNotice";
 import { StaleDataNotice } from "./components/StaleDataNotice";
-import {
-  DEFAULT_OBSERVATION_DAYS,
-  OBSERVATION_WINDOWS,
-} from "./config/fireConfig";
-import { useFireData } from "./hooks/useFireData";
-import { useIncidentData } from "./hooks/useIncidentData";
-import { refreshAllLayers } from "./services/refreshAllLayers";
+import { OBSERVATION_WINDOWS } from "./config/fireConfig";
+import { useMapData } from "./hooks/useMapData";
 
-const EMPTY_INCIDENTS = [];
+const EMPTY_RECORDS = [];
 
 function App() {
-  const [days, setDays] = useState(DEFAULT_OBSERVATION_DAYS);
-  const [layer, setLayer] = useState("detections");
-  const [refreshingAll, setRefreshingAll] = useState(false);
   const [selectedKey, setSelectedKey] = useState(null);
   const [selectionFocusRequest, setSelectionFocusRequest] = useState(0);
   const [mapNavigationRequest, setMapNavigationRequest] = useState(0);
@@ -30,56 +22,21 @@ function App() {
   const selectedResultRef = useRef(null);
 
   // App composes feature sections; networking and browser APIs stay in hooks.
-  const fireData = useFireData();
-  const incidentData = useIncidentData();
+  const { days, layer, data, error, loading, lastUpdated, freshness, loadView } = useMapData();
   const showClusters = layer === "clusters";
-  const activeCollection = incidentData.collection;
+  const activeCollection = showClusters ? data : null;
+  const fires = showClusters ? EMPTY_RECORDS : (data ?? EMPTY_RECORDS);
   const activeCount = showClusters
     ? (activeCollection?.incident_count ?? 0)
-    : fireData.fires.length;
-  const activeError = showClusters ? incidentData.error : fireData.error;
-  const activeLoading = showClusters
-    ? incidentData.loading
-    : fireData.loading;
-  const activeLastUpdated = showClusters
-    ? incidentData.lastUpdated
-    : fireData.lastUpdated;
-  const activeFreshness = showClusters
-    ? incidentData.freshness
-    : fireData.freshness;
+    : fires.length;
   const observationWindow =
     OBSERVATION_WINDOWS.find((window) => window.days === days)?.label ??
     `${days} days`;
 
-  const handleDaysChange = (nextDays) => {
+  const changeView = (nextLayer, nextDays) => {
+    if (nextLayer === layer && nextDays === days) return;
     setSelectedKey(null);
-    setDays(nextDays);
-
-    if (showClusters) {
-      incidentData.loadIncidents(nextDays);
-    } else {
-      fireData.loadFires(nextDays);
-    }
-  };
-
-  const handleLayerChange = (nextLayer) => {
-    setSelectedKey(null);
-    setLayer(nextLayer);
-
-    if (nextLayer === "clusters") {
-      incidentData.loadIncidents(days);
-    } else {
-      fireData.loadFires(days);
-    }
-  };
-
-  const handleRefresh = async () => {
-    setRefreshingAll(true);
-    try {
-      await refreshAllLayers({ days, fireData, incidentData });
-    } finally {
-      setRefreshingAll(false);
-    }
+    loadView({ layer: nextLayer, days: nextDays });
   };
 
   const showResultOnMap = (resultKey) => {
@@ -110,24 +67,24 @@ function App() {
       <ObservationToolbar
         days={days}
         activeCount={activeCount}
-        lastUpdated={activeLastUpdated}
+        lastUpdated={lastUpdated}
         layer={layer}
-        loading={refreshingAll || activeLoading}
-        onDaysChange={handleDaysChange}
-        onLayerChange={handleLayerChange}
-        onRefresh={handleRefresh}
+        loading={loading}
+        onDaysChange={(nextDays) => changeView(layer, nextDays)}
+        onLayerChange={(nextLayer) => changeView(nextLayer, days)}
+        onRefresh={() => loadView({ layer, days }, true)}
         readoutLabel={showClusters ? "Possible clusters" : "Active detections"}
       />
 
-      {activeError ? (
+      {error ? (
         <DataErrorNotice
-          error={activeError}
-          key={`${activeError.requestId}:${activeError.kind}`}
+          error={error}
+          key={`${error.requestId}:${error.kind}`}
         />
       ) : null}
 
-      {activeFreshness.isStale ? (
-        <StaleDataNotice sourceUpdatedAt={activeFreshness.sourceUpdatedAt} />
+      {freshness.isStale ? (
+        <StaleDataNotice sourceUpdatedAt={freshness.sourceUpdatedAt} />
       ) : null}
 
       {showClusters ? (
@@ -136,11 +93,11 @@ function App() {
 
       <div className="map-workspace">
         <FireMap
-          fires={fireData.fires}
-          incidents={activeCollection?.incidents ?? EMPTY_INCIDENTS}
-          hasError={Boolean(activeError)}
+          fires={fires}
+          incidents={activeCollection?.incidents ?? EMPTY_RECORDS}
+          hasError={Boolean(error)}
           layer={layer}
-          loading={activeLoading}
+          loading={loading}
           mapFocusRef={mapFocusRef}
           mapNavigationRequest={mapNavigationRequest}
           onReturnToResult={returnToSelectedResult}
@@ -151,8 +108,8 @@ function App() {
       </div>
 
       <DataExplorer
-        fires={fireData.fires}
-        incidents={activeCollection?.incidents ?? EMPTY_INCIDENTS}
+        fires={fires}
+        incidents={activeCollection?.incidents ?? EMPTY_RECORDS}
         layer={layer}
         focusRequest={selectionFocusRequest}
         onShowOnMap={showResultOnMap}

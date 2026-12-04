@@ -6,8 +6,7 @@ export function StaleDataNotice({ sourceUpdatedAt }) {
       <span aria-hidden="true">!</span>
       <span>
         <strong>Source data age · {formatDataAge(sourceUpdatedAt)}</strong>
-        NASA FIRMS is temporarily unavailable. Showing the last successful
-        source update.
+        Showing the last data available for this view.
       </span>
     </p>
   );

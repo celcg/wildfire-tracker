@@ -20,7 +20,6 @@ export function ObservationToolbar({
           id="days"
           value={days}
           onChange={(event) => onDaysChange(event.target.value)}
-          disabled={loading}
         >
           {OBSERVATION_WINDOWS.map((window) => (
             <option value={window.days} key={window.days}>
@@ -36,7 +35,6 @@ export function ObservationToolbar({
             type="button"
             className={layer === option.id ? "is-active" : ""}
             aria-pressed={layer === option.id}
-            disabled={loading}
             onClick={() => onLayerChange(option.id)}
             key={option.id}
           >
