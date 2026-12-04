@@ -408,9 +408,12 @@ and p95 of 3,742 ms (n=2). These are server timings for matched, non-refresh
 requests in the 30-day log query. They do not measure app rendering, browser
 cache or a representative improvement. A 30-iteration synthetic benchmark
 measured cold incident generation at 197 ms median and 253 ms p95, with
-cached retrieval below 0.01 ms. Simulated independent window requests fell
-from 109 to 59 ms median when run in parallel. The benchmark does not exercise
-public App Check or browser rendering.
+cached retrieval below 0.01 ms. In 30 simulated pairs of independent
+window requests, parallel execution reduced the time to finish both from
+109 to 59 ms at the median (46%) and from 123 to 74 ms at p95 (40%).
+In the map implementation, the active view renders as soon as its request
+returns. The parallel request starts warming the secondary view earlier.
+The benchmark does not exercise public App Check or browser rendering.
 
 December-to-date Cloud Monitoring returned 400 API operations, including 225
 object writes and 101 object reads, across three linked projects and eligible
