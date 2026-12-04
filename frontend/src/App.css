@@ -55,22 +55,14 @@
   height: 68px;
   place-items: center;
 }
-.brand-ring {
-  position: absolute;
-  border: 1px solid rgba(255, 148, 24, 0.3);
-  border-radius: 50%;
-}
-.brand-ring-outer { inset: 0; }
-.brand-ring-inner { inset: 10px; border-color: rgba(255, 209, 102, 0.28); }
 .brand-mark {
   position: relative;
   z-index: 1;
   width: 34px;
   height: 45px;
   overflow: visible;
-  filter: drop-shadow(0 6px 12px rgba(255, 77, 33, 0.42));
 }
-.brand-flame-outline { fill: url("#brand-flame-fill"); }
+.brand-flame-outline { fill: var(--ember); }
 .brand-flame-core { fill: #ffd166; opacity: 0.94; }
 .brand span { display: grid; }
 .brand strong {
@@ -89,7 +81,9 @@
   line-height: 1.45;
 }
 
-.privacy-link { justify-self: end; }
+.header-links { display: flex; gap: 16px; justify-self: end; }
+.header-links a { color: var(--ink); text-underline-offset: 4px; }
+.header-links a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .privacy-link,
 .site-footer a,
 .privacy-content a {
@@ -107,8 +101,7 @@
   margin: 18px 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: rgba(18, 11, 8, 0.9);
-  box-shadow: var(--shadow-soft);
+  background: var(--surface);
 }
 
 .control-field {
@@ -133,9 +126,10 @@
 
 .layer-switch {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
-  align-items: center;
+  align-content: center;
+  align-items: stretch;
   padding: 10px;
   border-right: 1px solid var(--line);
 }
@@ -167,8 +161,7 @@
 .layer-switch button.is-active {
   border-color: rgba(255, 148, 24, 0.5);
   color: #ffe7c5;
-  background: linear-gradient(180deg, rgba(255, 148, 24, 0.13), rgba(255, 77, 33, 0.055));
-  box-shadow: inset 0 -2px 0 var(--ember), 0 7px 18px rgba(0, 0, 0, 0.18);
+  background: var(--selected);
 }
 
 .data-readout {
@@ -200,12 +193,10 @@
   color: #fff7ef;
   border-color: rgba(255, 188, 137, 0.5);
   background: var(--action);
-  box-shadow: 0 10px 24px rgba(150, 43, 14, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 .refresh-button:hover:not(:disabled) {
   transform: translateY(-1px);
   background: var(--action-hover);
-  box-shadow: 0 13px 28px rgba(171, 47, 12, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 .refresh-button:active:not(:disabled) {
   transform: translateY(0);
@@ -576,7 +567,6 @@ h2 {
   .brand { flex: 1 1 auto; }
   .privacy-link { font-size: 0.82rem; }
   .brand-emblem { flex-basis: 54px; width: 54px; height: 54px; }
-  .brand-ring-inner { inset: 8px; }
   .brand-mark { width: 27px; height: 36px; }
   .header-description { order: 3; flex-basis: 100%; font-size: 0.82rem; }
   .observation-toolbar { grid-template-columns: 1fr; margin-top: 12px; border-radius: 12px; }

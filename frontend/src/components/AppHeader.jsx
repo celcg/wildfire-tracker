@@ -1,13 +1,6 @@
 function FlameMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 180 220" aria-hidden="true">
-      <defs>
-        <linearGradient id="brand-flame-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffd166" />
-          <stop offset="0.48" stopColor="#ff9418" />
-          <stop offset="1" stopColor="#ff4d21" />
-        </linearGradient>
-      </defs>
       <path
         className="brand-flame-outline"
         d="M98 8c9 42-21 52-8 84 9 22 29 19 34-1 20 24 34 50 30 77-5 31-31 48-64 48-38 0-67-23-64-58 3-33 28-54 48-78 13-16 22-38 24-72Z"
@@ -38,8 +31,6 @@ export function AppHeader() {
     <header className="app-header">
       <a className="brand" href="#map-title" aria-label="Wildfire Tracker map">
         <span className="brand-emblem" aria-hidden="true">
-          <i className="brand-ring brand-ring-outer" />
-          <i className="brand-ring brand-ring-inner" />
           <FlameMark />
         </span>
         <span>
@@ -53,9 +44,12 @@ export function AppHeader() {
         confirmed fires.
       </p>
 
-      <a className="privacy-link" href="#privacy" onClick={openPrivacyNotice}>
-        Privacy
-      </a>
+      <nav className="header-links" aria-label="Site">
+        {import.meta.env.DEV && <a href="/risk-demo">Galicia</a>}
+        <a className="privacy-link" href="#privacy" onClick={openPrivacyNotice}>
+          Privacy
+        </a>
+      </nav>
     </header>
   );
 }

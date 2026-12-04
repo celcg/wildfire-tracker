@@ -1,20 +1,20 @@
 :root {
   --canvas: #090605;
-  --surface: #120b08;
-  --surface-cool: #21130e;
-  --surface-raised: #1a0e0a;
-  --ink: #f8e5d6;
+  --surface: #1c1e1a;
+  --surface-cool: #262924;
+  --surface-raised: #272a25;
+  --ink: #f3eee5;
   --ink-raised: #ffffff;
-  --ink-muted: #c5a89a;
-  --map-shell: #100806;
+  --ink-muted: #c1bbb1;
+  --map-shell: #181a17;
   --ember: #ff4d21;
   --amber: #ff9418;
   --action: #e85d2a;
   --action-hover: #f36a34;
   --focus: #ffd166;
   --selected: #29140d;
-  --line: rgba(255, 148, 24, 0.2);
-  --line-strong: rgba(255, 148, 24, 0.42);
+  --line: rgba(238, 231, 220, 0.16);
+  --line-strong: rgba(238, 231, 220, 0.36);
   --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.3);
   --shadow-map: 0 26px 60px rgba(0, 0, 0, 0.48);
   --font-display: Barlow, "Segoe UI", sans-serif;
