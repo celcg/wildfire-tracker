@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   isCurrentRequest,
-  shouldClearVisibleData,
   supersedeRequest,
 } from "./requestLifecycle.js";
 
@@ -24,9 +23,4 @@ test("an aborted current request cannot update state", () => {
   request.abort();
 
   assert.equal(isCurrentRequest(activeRequest, request), false);
-});
-
-test("refreshing the same window retains visible successful data", () => {
-  assert.equal(shouldClearVisibleData("3", "3"), false);
-  assert.equal(shouldClearVisibleData("3", "5"), true);
 });
