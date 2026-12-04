@@ -78,7 +78,7 @@ choose persistent storage (Cloud Run's filesystem is ephemeral), a periodic
 trigger, reader integration, retention and monitoring; validate with the user
 and follow the direct deployment authorization gate.
 
-**Next planned priority: Galicia forecast experiment, local historical backtest before deployment.**
+**Active in the isolated prediction branch: Galicia historical backtest.**
 
 The AI search prototype is archived. The application has no search UI, API route,
 Vertex client dependency, or AI runtime configuration.
@@ -90,7 +90,11 @@ in [FORECAST_VALIDATION_SUBPLAN.md](FORECAST_VALIDATION_SUBPLAN.md), milestones 
 Sections 7–8 now define executable architecture and phases A–G: source
 feasibility, reproducible sample, audit/territory, dataset, evaluation, local
 demo and authorized operation. Next deliverable: source availability audit and
-candidate temporal split; no new implementation milestone is marked complete.
+candidate temporal split. The label filter and fixed-centre candidate generator
+are implemented. A June–September 2024 Galicia pilot found one recurrent site
+under both radii. Automatic recurrence filtering removed 26 detections from
+the retrospective pilot. Radius selection, forecast features and backtest remain
+open. See [FORECAST_VALIDATION_SUBPLAN.md](FORECAST_VALIDATION_SUBPLAN.md#cambio-de-política--2026-11-22).
 Concrete technology and local/cloud execution are specified in
 [RISK_TECHNOLOGY_AND_DEPLOYMENT_PLAN.md](RISK_TECHNOLOGY_AND_DEPLOYMENT_PLAN.md):
 L1–L4 local delivery, P1 historical publication and P2/P3 daily operation.
@@ -98,7 +102,7 @@ The user confirmed reusing Google Cloud; costs and direct deployment approval
 remain required. Existing backend Buildpacks and frontend Hosting are preserved.
 
 Confirmed scope: portfolio with rigorous historical evaluation first, any
-accepted S-NPP detection per Galicia H3 cell/day (including continuing activity),
+accepted non-industrial S-NPP detection per Galicia H3 cell/day (including continuing activity),
 flexible timeline, and free services preferred. On 2026-10-10 the user prioritized
 forecasts even with fewer years: emit at 00:00 Europe/Madrid for the day starting,
 using yesterday's observations and that day's forecast. Existing 2018–2025 splits
@@ -109,7 +113,7 @@ in four consecutive months as separate audit hypotheses. Compare 500/1,000 m
 site radii measured from fixed centers and select one; compare all Galicia with
 forest features against cells with sufficient forest/shrubland coverage and
 select one using validation, not test. Both scopes predict any accepted detection
-within the cell; the forest coverage threshold remains to be agreed after audit.
+remaining after corroborated industrial detections are excluded; the forest coverage threshold remains to be agreed after audit.
 Clarify remaining grouping details before implementation; repeated
 detections alone do not establish an industrial classification.
 
@@ -943,6 +947,8 @@ research justifies them.
 | 2026-10-10 | Prioritize forecasts available at 00:00 Europe/Madrid for the day starting, with previous-day observations; allow partial observations only with validated quality handling. | User confirmed timing and fewer years if necessary; add official-event audit, forest context and comparison with/without corroborated industrial sites. Provider choices and unresolved thresholds need user decisions after pilot evidence. |
 | 2026-10-28 | Keep the map-first workspace but restore the original warm-black, orange-gradient, and thermal-flame identity after visual review. | The initial mineral shell lost the project's recognizable character; compact controls and factual cartography remain, without restoring the oversized hero, grid, or radar. |
 
+| 2026-11-21 | Exclude corroborated industrial detections before Galicia model training. | Recurrent heat alone cannot establish attribution; retain raw labels for audit, use time-bounded evidence, and preserve other detections in a mixed cell. |
+
 ## Plan Change Log
 
 Follow-up decision on 2026-10-10: accumulated days and four-month recurrence
@@ -986,3 +992,16 @@ final selection. See D1–D4 and F3/F4/F6 in FORECAST_VALIDATION_SUBPLAN.md.
 | 2026-10-28 | Polished the dark fire identity with a layered thermal-night background and a three-level button hierarchy: coral primary, warm selected layer, and raised dark secondary actions. |
 | 2026-10-10 | Added RISK_TECHNOLOGY_AND_DEPLOYMENT_PLAN.md with repository-pinned runtimes/libraries, proposed ML/geospatial dependencies, local CLI/API/UI steps, inference container preparation and separate historical-demo/daily-operation deployments. Recorded Google Cloud reuse, proxy integration, Storage regional cost caveat, staged authorization and rollback; no installation or deployment performed. |
 | 2026-11-07 | Added an inactive local-file snapshot publisher for current detections, with atomic pointer publication, age states and failure fallback. Production storage, scheduling and public route integration remain explicit later tasks; no deployment. |
+| 2026-11-21 | Refined the prediction plan in an isolated worktree and added reviewed industrial detection filtering to the ML label panel. Source pilot, catalogue, and model training remain open. |
+| 2026-11-21 | Implemented fixed-centre thermal candidate generation at 500 m and 1,000 m, with local-day and monthly recurrence. Ran a four-month FIRMS Galicia pilot and recorded PRTR review evidence. Attribution, radius selection and training remain open. |
+| 2026-11-22 | Replaced per-site review with automatic recurrence exclusion. Until a radius is selected, require agreement between both radii by detection ID. Retained source detections and produced a filtered pilot. |
+| 2026-11-22 | Piloted historical IFS runs for six dates at two Galicia points and checked the MeteoGalicia hourly feed. Verified value coverage, including both clock changes. Historical publication and observation revision timing remain open before fixing chronological splits. |
+| 2026-11-22 | Checked dated IFS metadata for six recent runs, added a local weather availability capture, and verified a complete forecast for 23 November before cutoff. Observation coverage at midnight and multi-year provenance remain open. |
+| 2026-11-27 | Audited 90 consecutive IFS run metadata files. Found two late 12:00 UTC runs and timely 06:00 UTC alternatives. Added observation coverage by variable and quality flag. |
+| 2026-11-28 | Implemented the IFS run selector with explicit availability evidence and full hourly coverage checks. Verified both 06:00 UTC fallbacks and one typical 12:00 UTC run against real values at two Galicia points. |
+| 2026-12-02 | Built the exploratory local forecast demo from a 51-day IFS sample. Generated train/validation/test data, logistic models and date-specific GeoJSON to serve via a local-only API and map. The operational evaluation remains open due to source timing and too few positive examples. |
+| 2026-12-02 | Completed forecasts for all 122 summer pilot days and verified the map with 30 September test dates. The forecast logistic model trailed the seasonal baseline. Inspected a public MFE 2021 forest-layer sample for the next feature comparison. |
+| 2026-12-02 | Switched the local preview to the next date, verified 3 December IFS weather in the browser, and withheld unvalidated winter risk scores. Implemented the first forest-cover intersection and distinguished unmapped area from zero cover. |
+| 2026-12-02 | Measured forest and shrub cover in all 148 Galicia H3 cells. Compared regressions on matched retrospective rows across two geographic scopes. Results varied across time splits, so model and forest threshold selection remain open. |
+| 2026-12-03 | Added the local Galicia dashboard on the prediction branch, with a tomorrow-only forecast map below the activity indicators and a calendar to query the observed historical data by date. Historical forecasts remain available for model evaluation. The first-to-last observation metric excludes groups with a single timestamp. |
+| 2026-12-03 | Expanded the local FIRMS archive through December 2025, corrected target labels for official outages and evaluated 347 days with archived IFS in chronological splits. Forecast features improved summer test ranking, with weaker validation recall. Forest features reduced recall on matched rows in both test scopes. Source timing and operational validation remain open. |

@@ -28,6 +28,7 @@ from logging_config import (
     reset_request_id,
 )
 from rate_limit import enforce_rate_limit
+from risk_demo import register_risk_demo
 from schemas import IncidentCollection
 from scheduler_auth import enforce_scheduler_auth
 
@@ -250,6 +251,7 @@ def create_app() -> FastAPI:
         dependencies=[Depends(enforce_scheduler_auth)],
         include_in_schema=False,
     )
+    register_risk_demo(application)
     return application
 
 

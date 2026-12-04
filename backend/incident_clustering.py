@@ -299,7 +299,7 @@ def _build_incident(cluster: pd.DataFrame) -> FireIncident:
     )
 
 
-def cluster_fires(fires: pd.DataFrame, days: int) -> IncidentCollection:
+def group_fires(fires: pd.DataFrame) -> list[FireIncident]:
     """Return sorted possible fire areas, including isolated single detections."""
     normalized = _normalize_fires(fires)
     incidents = [
@@ -308,6 +308,11 @@ def cluster_fires(fires: pd.DataFrame, days: int) -> IncidentCollection:
     ]
     incidents.sort(key=lambda incident: incident.total_frp_mw, reverse=True)
 
+    return incidents
+
+
+def cluster_fires(fires: pd.DataFrame, days: int) -> IncidentCollection:
+    incidents = group_fires(fires)
     return IncidentCollection(
         days=days,
         incident_count=len(incidents),
