@@ -147,6 +147,7 @@ runner prints aggregate metrics only and must not be used in normal test suites.
 | `test_rate_limit.py` | Security and abuse protection | Client identity, App Check, Firestore bucket, or fallback changes |
 | `test_logging.py` | Privacy and HTTP logging | Logging, redaction, request IDs, rotation, or CORS changes |
 | `test_historical_ingest.py` | Persistence and Scheduler | Historical IDs, ingestion, Scheduler auth, BigQuery SQL/schema/migration changes |
+| `test_published_map.py` | Local storage and API contract | Atomic publication, version pinning, read-only snapshot routes and bounded batch responses |
 | `test_performance_benchmark.py` | Synthetic benchmark contract | Benchmark dataset or reported metric changes |
 
 `run_smoke_tests.py` selects representative tests across these boundaries. It is

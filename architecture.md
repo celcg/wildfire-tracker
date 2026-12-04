@@ -46,8 +46,7 @@ the public map never reads from it and remains operational if ingestion fails.
 | --- | --- |
 | `App.jsx` | Composition root for observation window, active layer, selection, refresh, notices, map, and data explorer. |
 | `components/` | Presentational and interaction boundaries such as controls, map, summaries, errors, privacy information, and accessible data exploration. |
-| `useFireData` | Detection state, request cancellation, browser-cache reads/writes, freshness, and latest-request-wins behavior. |
-| `useIncidentData` | Lazy cluster loading with the same cancellation and cache semantics. Clusters are not fetched until requested. |
+| `useMapData` | Active map view, versioned cache, request cancellation and one shared preload after first render. |
 | `fireApi.js` | HTTP contract, query construction, response-shape checks, freshness headers, request IDs, typed client errors, and in-memory request-stage timings. |
 | `requestSecurity.js` | Adds the anonymous installation ID and Firebase App Check token. |
 | `cacheStorage.js` | Defensive versioned `localStorage` adapter; storage failure never makes fresh data unusable. |
@@ -410,3 +409,26 @@ Changes should preserve these rules:
 9. BigQuery schema migrations precede code that requires the new schema.
 10. External-service tests use mocks unless an explicit, separately authorized
     production verification is being performed.
+
+## 11. Local public snapshot pilot
+
+With `MAP_SNAPSHOT_DIR` enabled, the browser renders from valid cache or
+requests 24-hour detections first. One background read then preloads the other
+layer and window combinations. Switching views reuses the cached or in-flight
+preload. Manual refresh starts both layer requests in parallel and publishes
+the active result to the UI first. Matching secondary data fills the cache.
+The pinned preload recovers a mismatched secondary view and fills any
+remaining views from the displayed version.
+
+The public readers for the 1-, 3- and 5-day map windows read only published
+artifacts. Without a usable publication the reader returns 503 with Retry-After.
+The local publisher validates a capture for each window, derives both layers
+and switches the pointer only when all artifacts are ready. An unsuccessful
+publish leaves the previous version in place and the API exposes its age.
+BigQuery remains an independent analytical destination.
+
+The opt-in store supports local files and a private Cloud Storage bucket. The
+cloud publisher uploads immutable artifacts and replaces the current pointer
+only when its object generation still matches. The API needs read access only.
+Enabling production storage and scheduling requires a separate rollout. See [the performance plan](DETECTION_LOADING_PERFORMANCE_PLAN.md#periodic-publication)
+for trade-offs and the local workflow.

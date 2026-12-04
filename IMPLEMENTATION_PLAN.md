@@ -66,17 +66,21 @@ the final change summary.
 
 ## Current Focus
 
-**Prepared but inactive: durable public-detection snapshots.**
+**Local pilot verified: publish versioned snapshots for the public map.**
 
-`backend/published_fires.py` now contains a local-file prototype for an external
-periodic caller: accept a fresh normalized 1–10 day frame, write immutable JSON,
-atomically switch its pointer, report freshness, and retain the previous usable
-publication on acquisition failure. `test_published_fires.py` verifies fallback,
-expiry, stale-source rejection, and checksum detection. No route, scheduler,
-configuration flag, or production storage is connected. Before activation:
-choose persistent storage (Cloud Run's filesystem is ephemeral), a periodic
-trigger, reader integration, retention and monitoring; validate with the user
-and follow the direct deployment authorization gate.
+The first uncached visit should read the latest usable publication instead of
+waiting for NASA. Generate detections and possible clusters from the same input
+for each supported window. First load prioritizes the visible combination.
+Manual refresh starts both layer requests for the selected window together
+and displays the active result as soon as it arrives. Preload reads the
+remaining views from the displayed publication. See [the performance plan](DETECTION_LOADING_PERFORMANCE_PLAN.md#periodic-publication).
+
+The local `backend/published_map.py` publisher writes six immutable JSON
+artifacts and flips one pointer atomically. The private US Storage reader
+and two-hour publisher are live. The revised manual refresh is implemented
+and tested locally, with public deployment pending. Representative browser
+latency and reconciled billed usage remain pending. BigQuery stays outside
+the public read path.
 
 **Next planned priority: Galicia forecast experiment, local historical backtest before deployment.**
 
@@ -483,6 +487,43 @@ Acceptance criteria:
 - Any schema change has a bounded migration and rollback plan before execution.
 - User-facing historical work does not rely on an unresolved cluster invariant.
 
+### 2.5 Record Ingestion Coverage And Summarize Detections By H3 Cell And Day
+
+Keep the existing detection and cluster tables. Add ingestion coverage and a
+daily analytical view before considering a star schema. The goal is to count
+days of detected activity in a rolling 30-day window without counting repeated
+cluster snapshots or treating missing captures as zero.
+
+- [ ] Add a date-partitioned `ingestion_runs` table with one logical record per
+  scheduled UTC slot. Record the scheduled time, capture time and covered
+  source window when known, final status, and detection count. Use an
+  idempotent update so retries do not create another logical slot or overwrite
+  a successful result with a later failed attempt.
+- [ ] Record successful captures with detections, valid empty captures, and
+  explicit failures. Compare recorded slots with the expected schedule to
+  identify missing runs, including failures that could not write a status.
+- [ ] Add a bounded analytical view over `fire_detections` with one row per H3
+  cell and observation day. Document the geographic scope, H3 resolution and
+  day timezone before building it. Count distinct detection IDs using
+  observation time, independently of ingestion time and cluster snapshots.
+- [ ] For reporting over a cell/day calendar, derive coverage from successful
+  source windows under an explicit coverage rule. Emit a zero only when the
+  rule is met and no detections exist. Preserve partial or unknown coverage
+  separately. A successful fetch alone does not establish satellite coverage
+  for every cell.
+- [ ] Verify partition pruning, query cost, and reproducible rolling-window
+  results with fixtures for retries, repeated detections, valid empty days,
+  failed or missing runs, and date boundaries.
+
+Acceptance criteria:
+
+- Replaying a scheduled slot does not duplicate it. A valid empty capture,
+  explicit failure, and missing slot remain distinguishable.
+- A detection present in multiple hourly snapshots counts once. Recurrence
+  queries report the number of distinct days with detections and make unknown
+  coverage visible.
+- The map can continue serving data independently of the analytics tables.
+
 ## Milestone 3: Performance And Scale
 
 ### 3.1 Establish Measurements
@@ -541,21 +582,77 @@ Acceptance criteria:
   a representative mobile device.
 - Rendering optimizations do not change data counts or accessibility behavior.
 
-### 3.4 Coordinate Upstream Access Across Instances
+### 3.4 Publish durable operational snapshots
 
-- [ ] Add a true end-to-end NASA download deadline; Requests' read timeout only
-  bounds socket inactivity and does not cap a continuously streaming response.
-- [ ] Measure duplicate NASA requests caused by Cloud Run cold starts and
-  scale-out before introducing shared coordination.
-- [ ] Compare Firestore, object storage, scheduled snapshots, and Redis on cost,
-  complexity, latency, and failure behavior.
-- [ ] Preserve process-local stale fallback even if shared coordination fails.
-- [ ] Document ownership, expiry, and recovery for any shared snapshot or lock.
+- [ ] Measure navigation to first visible data on cold and warm visits, and
+  track App Check failures and NASA request counts separately.
+- [x] Implement and test the browser request policy before enabling periodic
+  publication. Start with 24-hour detections, then make one background request
+  for the remaining combinations. Reuse valid cache entries and in-flight work. See [request policy and phases](DETECTION_LOADING_PERFORMANCE_PLAN.md#request-policy-and-delivery-phases-2026-11-21).
+- [ ] Decide the cadence, covered windows, freshness and maximum usable age,
+  retention, and cost budget. Compare durable storage options.
+- [x] Extend the local prototype to prepare detections and clusters from the
+  same validated input, then switch the publication pointer only after both
+  artifacts pass validation. Define ownership, retries, and recovery.
+- [x] Add an opt-in public reader with freshness metadata and retain the previous good
+  publication on failure. Define what happens when no usable snapshot exists.
+- [x] Start both requests together for the selected window on manual refresh.
+  Keep the map visible and display the active result immediately. Discard
+  a secondary response with a different version and recover it using the
+  pinned preload.
+- [ ] Check whether the hourly history pipeline can reuse the same capture for
+  overlapping windows. Keep publication and BigQuery writes failure-isolated.
+- [x] Verify the initial request, pinned batch and warmed switching together
+  in a local browser against the local API with synthetic data.
+- [x] Implement the Cloud Storage reader and publisher with a conditional
+  pointer update. Validate the shared storage contract with a fake bucket.
+- [x] Document job configuration, scheduler trigger, retention and rollback.
+  See [map publication rollout](DEPLOYMENT.md#opt-in-map-publication-rollout).
+- [x] Validate the publisher job image and its bucket permissions with a
+  manual run. Execution wildfire-map-publisher-cftfm published all six files,
+  and their hashes matched the manifest.
+- [x] Validate the API reader identity against a private Always Free eligible
+  bucket in us-east1. Verify version-matched preloading and measure five
+  browser samples from Spain. See [private staging results](DETECTION_LOADING_PERFORMANCE_PLAN.md#private-us-staging-results-2026-11-22).
+- [ ] Measure the public App Check path, including Hosting and map tiles.
+  Keep the trigger and public release pending direct approval.
+- [x] Implement and verify shared Storage limits for the private us-east1
+  reader and two-hour publisher. Verify account-wide Always Free headroom
+  separately before public use.
+- [x] Queue the approved 24-hour private pilot as 12 one-time tasks ending
+  2026-11-23 at 18:05 UTC. Confirm rollback pins for the unchanged public site.
+- [x] Check the 12 pilot executions, publication logs, queue and application
+  reservation counters. All scheduled slots published successfully.
+- [x] Reserve reads once per API request and benchmark against the previous
+  reader on the same private publication. Both readers keep the same cap.
+- [x] Add an operator freshness probe, test the 150-minute and 24-hour
+  boundaries and verify it against the private bucket.
+- [x] Collect eligible-region Storage usage telemetry across the three
+  linked projects and verify App Check domain configuration.
+- [x] Prepare the automatic freshness incident policy and the snapshot-only
+  reader, including the exact approved frontend origins. Review closed-month
+  and current telemetry before proposing rollout.
+- [x] Verify the exact production release with App Check, a fresh publication,
+  both map layers and manual refresh. Enable the two-hour schedule and the
+  freshness alert after direct approval.
+- [ ] Measure public browser latency from comparable samples and reconcile
+  invoiced account-wide usage. See [rollout steps](DETECTION_LOADING_PERFORMANCE_PLAN.md#next-rollout-steps).
 
 Acceptance criteria:
 
-- The selected design demonstrably reduces duplicate upstream requests.
-- A shared-service outage does not empty an instance that has successful data.
+- A cold map request with a usable publication makes no NASA call.
+- An uncached opening uses at most two API calls. Manual refresh uses two
+  parallel layer calls and at most one pinned preload. After preload,
+  switching views requires no new request. Views presented as current share
+  the displayed publication version. A partial publication never replaces
+  the previous valid version.
+- Missing, stale, and empty states are distinguishable, and publication lag is
+  observable independently of user traffic.
+- Show cold/warm before-and-after measurements and record scheduled NASA volume
+  and storage costs before enabling the new path.
+
+
+The true end-to-end NASA download deadline remains open. The requests read timeout only bounds socket inactivity.
 
 ## Milestone 4: Wind Context Overlay
 
@@ -943,6 +1040,8 @@ research justifies them.
 | 2026-10-10 | Prioritize forecasts available at 00:00 Europe/Madrid for the day starting, with previous-day observations; allow partial observations only with validated quality handling. | User confirmed timing and fewer years if necessary; add official-event audit, forest context and comparison with/without corroborated industrial sites. Provider choices and unresolved thresholds need user decisions after pilot evidence. |
 | 2026-10-28 | Keep the map-first workspace but restore the original warm-black, orange-gradient, and thermal-flame identity after visual review. | The initial mineral shell lost the project's recognizable character; compact controls and factual cartography remain, without restoring the oversized hero, grid, or radar. |
 
+| 2026-11-20 | Publish durable periodic map snapshots with version-matched layers. | Avoid waiting on NASA on the cold public read path, preserve fast tab switching, and reuse overlapping captures for analytics where practical. |
+
 ## Plan Change Log
 
 Follow-up decision on 2026-10-10: accumulated days and four-month recurrence
@@ -986,3 +1085,16 @@ final selection. See D1–D4 and F3/F4/F6 in FORECAST_VALIDATION_SUBPLAN.md.
 | 2026-10-28 | Polished the dark fire identity with a layered thermal-night background and a three-level button hierarchy: coral primary, warm selected layer, and raised dark secondary actions. |
 | 2026-10-10 | Added RISK_TECHNOLOGY_AND_DEPLOYMENT_PLAN.md with repository-pinned runtimes/libraries, proposed ML/geospatial dependencies, local CLI/API/UI steps, inference container preparation and separate historical-demo/daily-operation deployments. Recorded Google Cloud reuse, proxy integration, Storage regional cost caveat, staged authorization and rollback; no installation or deployment performed. |
 | 2026-11-07 | Added an inactive local-file snapshot publisher for current detections, with atomic pointer publication, age states and failure fallback. Production storage, scheduling and public route integration remain explicit later tasks; no deployment. |
+| 2026-11-20 | Planned periodic publication of both public map layers from the same capture, with freshness, recovery, performance and authorization gates. Documented the trade-offs and potential reuse for historical ingestion. |
+| 2026-11-21 | Refined when the browser asks for each layer and when the publisher asks NASA. Added local phases, measurable first-map targets and freshness, failure and rollout criteria. |
+| 2026-11-21 | Implemented the local publisher, versioned API and two-step browser load. Verified the atomic/read contracts and request sequence against synthetic data. Production storage, cadence and real latency remain open. |
+| 2026-11-21 | Implemented private Cloud Storage support and guarded pointer replacement. Prepared job entry point, retention and staged rollout. Verified a competing writer and a storage failure with a fake bucket. |
+| 2026-11-21 | Ran the authorized publisher once in Cloud Run against the private europe-west1 bucket. Verified version 249ce7ee1ddf4a7887b42aeec8a97675, all six payload checksums and two-day lifecycle. The public API stayed on its existing revision and the hourly trigger is pending. |
+| 2026-11-20 | Planned an ingestion coverage table and a daily H3 detection view to support recurrence analysis and distinguish observed zero from missing data. |
+| 2026-11-22 | Made Cloud Storage Always Free a rollout requirement. The one-off EU bucket is excluded from recurring use; a US Standard bucket and rollout remain pending cost validation and approval. |
+| 2026-11-22 | Set the publisher's UTC slots and browser cache to two hours and the source stale threshold to 150 minutes. The schedule remains disabled. |
+| 2026-11-22 | Verified transactional Storage request caps in private staging, benchmarked five guarded loads, and queued a bounded 24-hour pilot. Public App Check returned 403 in the test browser and the public release stayed unchanged. |
+| 2026-11-27 | Confirmed all 12 private pilot slots and audited reservation counters. Implemented one atomic read reservation per request and verified the latency reduction on a private Cloud Run tag. |
+| 2026-11-28 | Verified a read-only private freshness check, audited account-level Storage telemetry and confirmed that the automated public browser stops before detections at App Check. Public launch still requires a normal-browser test. |
+| 2026-12-02 | Prepared the production reader, exact US build origin and disabled freshness alert. Verified account-level November and December telemetry and documented user-browser and billing evidence limits. |
+| 2026-12-05 | Implemented and tested active-first parallel refresh locally. Updated the read budget and recorded the available API timings and Storage telemetry. Browser p95, reconciled billing and the new deployment remain pending. |
