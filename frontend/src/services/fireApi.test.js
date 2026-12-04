@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   classifyNetworkError,
   fetchFires,
+  fetchMapPreload,
   parseRetryAfter,
   sanitizeRequestId,
 } from "./fireApi.js";
@@ -148,4 +149,27 @@ test("parses HTTP-date retry values and rejects unsafe request IDs", () => {
     10,
   );
   assert.equal(sanitizeRequestId("upstream said: secret"), null);
+});
+
+test("validates a batch as all five other views of the requested publication", async () => {
+  const collection = { incidents: [] };
+  const views = [
+    { layer: "detections", days: 3, data: [] },
+    { layer: "detections", days: 5, data: [] },
+    ...[1, 3, 5].map((days) => ({ layer: "clusters", days, data: collection })),
+  ];
+  let payload = { version: "sample", views };
+  globalThis.fetch = async (url) => {
+    assert.match(url, /map-preload[?]version=sample&layer=detections&days=1$/);
+    return new Response(JSON.stringify(payload), {
+      headers: { "X-Publication-Id": "sample" },
+    });
+  };
+  const request = { version: "sample", layer: "detections", days: "1" };
+
+  const result = await fetchMapPreload(request);
+  assert.deepEqual(result.views, views);
+
+  payload = { ...payload, views: [views[1], ...views.slice(1)] };
+  await assert.rejects(fetchMapPreload(request), (error) => error.kind === "malformed");
 });

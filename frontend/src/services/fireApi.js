@@ -1,4 +1,5 @@
-import { API_URL } from "../config/fireConfig.js";
+import { API_URL, MAP_LAYERS, OBSERVATION_WINDOWS } from "../config/fireConfig.js";
+import { isIncidentCollection } from "./incidentCache.js";
 import { buildRequestSecurityHeaders } from "./requestSecurity.js";
 
 const REQUEST_ID_HEADER = "X-Request-ID";
@@ -44,12 +45,15 @@ export function classifyNetworkError(online = globalThis.navigator?.onLine) {
 
 function readFreshness(response) {
   const isStale = response.headers.get("X-Data-Stale") === "true";
-  const parsedAge = Number(response.headers.get("X-Data-Age-Seconds"));
+  const publishedAge = response.headers.get("X-Data-Age-Seconds");
+  const parsedAge = Number(publishedAge);
   const ageSeconds = Number.isFinite(parsedAge) ? Math.max(0, parsedAge) : 0;
 
   return {
     isStale,
-    sourceUpdatedAt: isStale ? Date.now() - ageSeconds * 1000 : null,
+    sourceUpdatedAt: isStale || (publishedAge !== null && response.headers.has("X-Publication-Id"))
+      ? Date.now() - ageSeconds * 1000
+      : null,
   };
 }
 
@@ -114,6 +118,7 @@ async function requestJson({ path, signal, method = "GET", body }) {
     return {
       data,
       freshness: readFreshness(response),
+      publicationId: response.headers.get("X-Publication-Id"),
       requestId,
       // Kept in memory for profiling and tests; timings are not logged and do
       // not contain client IDs, questions, coordinates, or response payloads.
@@ -167,17 +172,37 @@ export async function fetchIncidents({ days, forceRefresh, signal }) {
     path: "/incidents?" + searchParams.toString(),
     signal,
   });
-  const hasValidAreas = result.data?.incidents?.every(
-    (incident) =>
-      Array.isArray(incident.boundary) &&
-      incident.boundary.length >= 3 &&
-      Array.isArray(incident.detections) &&
-      incident.detections.length >= 1,
-  );
-
-  if (!Array.isArray(result.data?.incidents) || !hasValidAreas) {
+  if (!isIncidentCollection(result.data)) {
     throw new FireApiError("malformed", { requestId: result.requestId });
   }
 
   return result;
+}
+
+export async function fetchMapPreload({ version, layer, days, signal }) {
+  const query = new URLSearchParams({ version, layer, days });
+  const result = await requestJson({ path: "/map-preload?" + query, signal });
+  const expected = new Set(
+    MAP_LAYERS.flatMap(({ id }) =>
+      OBSERVATION_WINDOWS.map((window) => id + ":" + window.days),
+    ),
+  );
+  expected.delete(layer + ":" + days);
+  const { version: responseVersion, views } = result.data ?? {};
+  if (
+    responseVersion !== version ||
+    result.publicationId !== version ||
+    !Array.isArray(views) ||
+    views.length !== expected.size ||
+    !views.every((view) =>
+      Number.isInteger(view?.days) &&
+      expected.delete(view.layer + ":" + view.days) &&
+      (view.layer === "detections"
+        ? Array.isArray(view.data)
+        : isIncidentCollection(view.data)),
+    )
+  ) {
+    throw new FireApiError("malformed", { requestId: result.requestId });
+  }
+  return { views, freshness: result.freshness, publicationId: version };
 }
