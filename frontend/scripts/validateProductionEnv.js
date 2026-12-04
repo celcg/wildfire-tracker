@@ -23,8 +23,10 @@ if (missingVariables.length > 0) {
   );
   process.exitCode = 1;
 } else {
-  const approvedApiOrigin =
-    "https://wildfire-api-440479996053.europe-west1.run.app";
+  const approvedApiOrigins = [
+    "https://wildfire-api-440479996053.europe-west1.run.app",
+    "https://wildfire-map-api-440479996053.us-east1.run.app",
+  ];
   let apiUrl;
 
   try {
@@ -36,7 +38,7 @@ if (missingVariables.length > 0) {
 
   if (
     apiUrl &&
-    (apiUrl.origin !== approvedApiOrigin ||
+    (!approvedApiOrigins.includes(apiUrl.origin) ||
       apiUrl.username ||
       apiUrl.password ||
       (apiUrl.pathname !== "/" && apiUrl.pathname !== "") ||
@@ -44,8 +46,8 @@ if (missingVariables.length > 0) {
       apiUrl.hash)
   ) {
     console.error(
-      "VITE_API_URL must use the approved production API origin: " +
-        approvedApiOrigin,
+      "VITE_API_URL must use an approved production API origin: " +
+        approvedApiOrigins.join(" or "),
     );
     process.exitCode = 1;
   }
