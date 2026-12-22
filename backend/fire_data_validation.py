@@ -166,8 +166,6 @@ def normalize_fire_data(
                 raise ValueError("Coordinates outside Earth")
             if not (south <= latitude <= north and west <= longitude <= east):
                 raise ValueError("Coordinates outside requested bounds")
-            if not _is_in_iberian_mainland(latitude, longitude):
-                raise ValueError("Coordinates outside the Iberian mainland")
         except (TypeError, ValueError):
             issue_counts["invalid_coordinates"] += 1
             continue
@@ -200,6 +198,11 @@ def normalize_fire_data(
                 quality_flags.append("confidence_sanitized")
         except (TypeError, ValueError):
             confidence = "unknown"
+
+        if not _is_in_iberian_mainland(latitude, longitude):
+            issue_counts["invalid_coordinates"] += 1
+            issue_counts["outside_mainland"] += 1
+            continue
 
         if confidence.lower() not in CONFIDENCE_ALIASES:
             issue_counts["unknown_confidence"] += 1
@@ -260,7 +263,7 @@ def normalize_fire_data(
             row["satellite"],
         ),
     )
-    if len(fires) and not normalized_rows:
+    if not normalized_rows and len(fires) != issue_counts["outside_mainland"]:
         raise FireDataValidationError("NASA payload contains no valid rows")
 
     columns = [*config.FIRE_COLUMNS, "quality_flags"]

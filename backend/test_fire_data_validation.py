@@ -102,6 +102,16 @@ class FireDataValidationTest(unittest.TestCase):
         self.assertEqual(len(result), 2)
         self.assertEqual(quality.invalid_coordinates, 3)
 
+    def test_valid_detections_outside_mainland_produce_an_empty_result(self):
+        source = pd.DataFrame([
+            fire(latitude=35.76, longitude=-5.83),
+            fire(latitude=43.6, longitude=1.44),
+        ])
+        result, quality = normalize_fire_data(source, 1, now=NOW)
+        self.assertTrue(result.empty)
+        self.assertEqual(list(result.columns), [*config.FIRE_COLUMNS, "quality_flags"])
+        self.assertEqual(quality.dropped_rows, 2)
+
     def test_uses_a_rolling_window_across_utc_midnight(self):
         shortly_after_midnight = datetime(
             2026,
