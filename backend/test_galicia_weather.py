@@ -15,6 +15,7 @@ from google.api_core.exceptions import NotFound, PreconditionFailed, ServiceUnav
 
 import galicia_weather
 import main
+from map_storage_budget import GALICIA_READ_DAILY_LIMIT
 from published_map import CloudMapSnapshotStore, MapSnapshotStore
 
 
@@ -46,11 +47,16 @@ def forecast(day: date, **overrides) -> bytes:
 class GaliciaWeatherTestCase(unittest.TestCase):
     """Serve the real route from a fake store under a controlled clock."""
 
-    def setUp(self):
+    @staticmethod
+    def clear_cache():
         galicia_weather._load_day.cache_clear()
-        self.addCleanup(galicia_weather._load_day.cache_clear)
+        galicia_weather._last_good.clear()
+
+    def setUp(self):
+        self.clear_cache()
+        self.addCleanup(self.clear_cache)
         self.instant = NOON
-        self.uptime = 3000.0  # The start of a five-minute cache window.
+        self.uptime = 3600.0  # The start of a 30-minute cache window.
         self.store = Mock()
         self.store.read_galicia_weather.side_effect = forecast
 
@@ -149,7 +155,7 @@ class GaliciaWeatherFailureTest(GaliciaWeatherTestCase):
     def test_storage_failures_are_unavailable_without_internal_text(self):
         for error in (OSError(SECRET), PermissionError(SECRET), ValueError(SECRET)):
             with self.subTest(error=type(error).__name__):
-                galicia_weather._load_day.cache_clear()
+                self.clear_cache()
                 self.store.read_galicia_weather.reset_mock()
                 self.store.read_galicia_weather.side_effect = error
                 self.assert_unavailable(self.get(TODAY))
@@ -183,7 +189,7 @@ class GaliciaWeatherFailureTest(GaliciaWeatherTestCase):
         for reason, content in documents.items():
             with self.subTest(reason=reason):
                 # A cached failure would hide whether this document is rejected.
-                galicia_weather._load_day.cache_clear()
+                self.clear_cache()
                 self.store.read_galicia_weather.reset_mock()
                 self.store.read_galicia_weather.side_effect = None
                 self.store.read_galicia_weather.return_value = content
@@ -193,7 +199,7 @@ class GaliciaWeatherFailureTest(GaliciaWeatherTestCase):
 
 class GaliciaWeatherCacheTest(GaliciaWeatherTestCase):
     def test_storage_is_read_once_per_day_and_cache_window(self):
-        for uptime in (3000.0, 3150.0, 3299.9):
+        for uptime in (3600.0, 4500.0, 5399.9):
             self.uptime = uptime
             self.assertEqual(self.get(TODAY).status_code, 200)
         self.assertEqual(self.reads, [TODAY])
@@ -207,7 +213,7 @@ class GaliciaWeatherCacheTest(GaliciaWeatherTestCase):
         updated = forecast(TODAY, revision=2)
         self.store.read_galicia_weather.side_effect = lambda _day: updated
         self.assertEqual(self.get(TODAY).content, forecast(TODAY))
-        self.uptime = 3300.0
+        self.uptime = 5400.0
         self.assertEqual(self.get(TODAY).content, updated)
         self.assertEqual(self.reads, [TODAY, TODAY])
 
@@ -219,17 +225,45 @@ class GaliciaWeatherCacheTest(GaliciaWeatherTestCase):
             ("excessive nesting", b"[" * 200_000),
         ):
             with self.subTest(reason=reason):
-                galicia_weather._load_day.cache_clear()
+                self.clear_cache()
                 self.store.read_galicia_weather.reset_mock()
                 self.store.read_galicia_weather.side_effect = [failure, forecast(TODAY)]
-                for uptime in (3000.0, 3150.0, 3299.9):
+                for uptime in (3600.0, 4500.0, 5399.9):
                     self.uptime = uptime
                     self.assert_unavailable(self.get(TODAY))
                 self.assertEqual(self.reads, [TODAY])
 
-                self.uptime = 3300.0
+                self.uptime = 5400.0
                 self.assertEqual(self.get(TODAY).content, forecast(TODAY))
                 self.assertEqual(self.reads, [TODAY, TODAY])
+
+    def test_failed_refresh_keeps_the_last_forecast_for_that_date(self):
+        self.assertEqual(self.get(TODAY).status_code, 200)
+        self.store.read_galicia_weather.side_effect = OSError(SECRET)
+        self.uptime = 5400.0
+        for _ in range(2):
+            self.assertEqual(self.get(TODAY).content, forecast(TODAY))
+        self.assertEqual(self.reads, [TODAY, TODAY])
+        # A date that was never loaded has nothing to keep.
+        self.assert_unavailable(self.get(TOMORROW))
+
+    def test_kept_forecasts_do_not_accumulate(self):
+        for offset in range(4):
+            self.instant = NOON + timedelta(days=offset)
+            for day in (TODAY, TOMORROW):
+                self.assertEqual(self.get(day + timedelta(days=offset)).status_code, 200)
+        self.assertEqual(len(galicia_weather._last_good), 2)
+
+    def test_a_full_day_on_two_instances_fits_the_daily_allowance(self):
+        # Start inside a window, so the day also touches a partial one.
+        start = datetime(2026, 7, 15, 0, 0, tzinfo=timezone.utc)
+        for minute in range(0, 24 * 60, 5):
+            self.instant = start + timedelta(minutes=minute)
+            self.uptime = 4000.0 + minute * 60
+            today = self.instant.astimezone(galicia_weather.LOCAL).date()
+            for day in (today, today + timedelta(days=1)):
+                self.assertEqual(self.get(day).status_code, 200)
+        self.assertLessEqual(2 * len(self.reads), GALICIA_READ_DAILY_LIMIT)
 
     def test_failure_for_one_day_does_not_affect_the_other(self):
         self.store.read_galicia_weather.side_effect = [OSError(SECRET), forecast(TOMORROW)]
@@ -245,7 +279,7 @@ class GaliciaWeatherCacheTest(GaliciaWeatherTestCase):
         for _ in range(2):
             self.assertEqual(self.get(TODAY).status_code, 404)
         self.assertEqual(self.reads, [TODAY])
-        self.uptime = 3300.0
+        self.uptime = 5400.0
         self.assertEqual(self.get(TODAY).status_code, 200)
 
     def test_concurrent_cold_requests_share_one_storage_read(self):
@@ -330,7 +364,7 @@ class CloudGaliciaWeatherStoreTest(GaliciaWeatherTestCase):
     def test_read_is_bounded_and_reserves_once(self):
         self.blob.download_as_bytes.return_value = forecast(TODAY)
         self.assertEqual(self.store.read_galicia_weather(TODAY), forecast(TODAY))
-        self.budget.reserve.assert_called_once_with("read", writer=False, amount=1)
+        self.budget.reserve.assert_called_once_with("galicia-read", writer=False, amount=1)
         self.bucket.blob.assert_called_once_with(self.OBJECT_NAME)
         self.blob.download_as_bytes.assert_called_once()
         download = self.blob.download_as_bytes.call_args.kwargs
@@ -372,7 +406,7 @@ class CloudGaliciaWeatherStoreTest(GaliciaWeatherTestCase):
         self.budget.reset_mock()
         for _ in range(2):
             self.assert_unavailable(self.get(TODAY))
-        self.budget.reserve.assert_called_once_with("read", writer=False, amount=1)
+        self.budget.reserve.assert_called_once_with("galicia-read", writer=False, amount=1)
 
         self.uptime += galicia_weather.CACHE_SECONDS
         self.budget.reset_mock()
@@ -380,7 +414,7 @@ class CloudGaliciaWeatherStoreTest(GaliciaWeatherTestCase):
         self.blob.download_as_bytes.return_value = forecast(TODAY)
         for _ in range(2):
             self.assertEqual(self.get(TODAY).content, forecast(TODAY))
-        self.budget.reserve.assert_called_once_with("read", writer=False, amount=1)
+        self.budget.reserve.assert_called_once_with("galicia-read", writer=False, amount=1)
 
 
 class GaliciaWeatherRegistrationTest(unittest.TestCase):

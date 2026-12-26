@@ -196,7 +196,10 @@ It also uses up to 36 NASA requests a day, plus independent legacy/history
 traffic. A cold initial view and full preload reserve up to nine object
 reads. The local parallel-refresh change reserves up to eleven reads on its
 usual path, or twelve if the secondary view needs a pinned recovery. The
-existing Firestore cap still applies. Estimate reads from real traffic and
+existing Firestore cap still applies: 800 reads per UTC day for the fire map
+and a separate 200 for the Galicia forecast, 1,000 in total. Each instance
+checks the forecast at most every 30 minutes per date and keeps the last one it
+loaded when a check fails. Estimate reads from real traffic and
 budget them alongside job reads, storage volume, soft delete, and transfers.
 Check account-wide consumption, then define and test operating limits before
 public activation. Budget notifications alone do not prevent overages.

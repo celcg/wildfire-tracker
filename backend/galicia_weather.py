@@ -12,9 +12,12 @@ from config import MAP_SNAPSHOT_BUCKET, MAP_SNAPSHOT_DIR
 from published_map import get_map_store
 
 LOCAL = ZoneInfo("Europe/Madrid")
-CACHE_SECONDS = 300
+# The forecast is published once a day. Two dates every 30 minutes cost about
+# 100 reads per instance and day, within GALICIA_READ_DAILY_LIMIT for two instances.
+CACHE_SECONDS = 1800
 _read_lock = Lock()
 _FAILED = object()
+_last_good: dict[date, bytes] = {}
 
 
 def _read_day(day: date) -> bytes | None:
@@ -36,7 +39,7 @@ def _read_day(day: date) -> bytes | None:
 @lru_cache(maxsize=8)
 def _load_day(day: date, cache_window: int) -> bytes | object | None:
     # lru_cache does not keep exceptions. Return a marker so that a failure cannot
-    # spend the read budget shared with the map on every request.
+    # spend the Galicia read budget on every request.
     try:
         return _read_day(day)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
@@ -49,6 +52,13 @@ def galicia_weather(day: date) -> Response:
         raise HTTPException(404, "Weather forecast date unavailable")
     with _read_lock:
         content = _load_day(day, int(monotonic() // CACHE_SECONDS))
+        if content is _FAILED:
+            # A failed refresh or a spent budget keeps the forecast already loaded for this date.
+            content = _last_good.get(day, _FAILED)
+        elif content is not None:
+            for old in [saved for saved in _last_good if saved < today]:
+                del _last_good[old]
+            _last_good[day] = content
     if content is _FAILED:
         raise HTTPException(503, "Weather forecast unavailable", headers={"Retry-After": "60"})
     if content is None:

@@ -229,7 +229,8 @@ allowances. The pilot ran once and has no scheduled trigger.
 2. **Give the pilot a hard Storage request budget.** Keep the reader and
    publisher together in us-east1. Start with a monthly project ceiling of
    3,400 Class A attempts, a reader ceiling of 1,000 Cloud Storage read
-   attempts per UTC day (31,000 in a 31-day month), and a separate allowance
+   attempts per UTC day (31,000 in a 31-day month), split since 2026-12-26
+   into 800 for the fire map and 200 for Galicia, and a separate allowance
    for publisher reads. Treat these as internal caps and verify the buffer
    with the other linked projects, source buckets, retained objects, errors
    and any outbound transfers. Use the existing shared counters pattern for

@@ -14,7 +14,9 @@ from google.cloud import firestore
 
 
 CLASS_A_MONTHLY_LIMIT = 3_400
-API_READ_DAILY_LIMIT = 1_000
+# The two daily reader limits add up to 1,000 Cloud Storage reads per UTC day.
+API_READ_DAILY_LIMIT = 800
+GALICIA_READ_DAILY_LIMIT = 200
 PUBLISHER_READ_MONTHLY_LIMIT = 2_000
 COLLECTION = "map_storage_budgets"
 
@@ -38,7 +40,7 @@ class FirestoreMapStorageBudget:
             limit = CLASS_A_MONTHLY_LIMIT
             period = self.clock().astimezone(timezone.utc).strftime("%Y-%m")
             kind = "class-a-write"
-        elif operation == "read" and writer:
+        elif operation in ("read", "galicia-read") and writer:
             limit = PUBLISHER_READ_MONTHLY_LIMIT
             period = self.clock().astimezone(timezone.utc).strftime("%Y-%m")
             kind = "publisher-read"
@@ -46,6 +48,10 @@ class FirestoreMapStorageBudget:
             limit = API_READ_DAILY_LIMIT
             period = self.clock().astimezone(timezone.utc).strftime("%Y-%m-%d")
             kind = "api-read"
+        elif operation == "galicia-read":
+            limit = GALICIA_READ_DAILY_LIMIT
+            period = self.clock().astimezone(timezone.utc).strftime("%Y-%m-%d")
+            kind = "galicia-read"
         else:
             raise ValueError("unsupported map storage operation")
         if type(amount) is not int or amount < 1:

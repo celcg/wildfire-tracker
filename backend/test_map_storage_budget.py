@@ -7,6 +7,7 @@ from google.cloud import firestore
 from map_storage_budget import (
     API_READ_DAILY_LIMIT,
     CLASS_A_MONTHLY_LIMIT,
+    GALICIA_READ_DAILY_LIMIT,
     PUBLISHER_READ_MONTHLY_LIMIT,
     FirestoreMapStorageBudget,
     MapStorageBudgetError,
@@ -51,13 +52,13 @@ class FirestoreBudgetTest(TestCase):
         )
 
     def test_worst_case_amount_is_checked_and_charged_atomically(self):
-        budget, transaction, _, _ = self.make_budget(997)
+        budget, transaction, _, _ = self.make_budget(API_READ_DAILY_LIMIT - 3)
         with patch.object(firestore, "transactional", side_effect=lambda fn: fn):
             budget.reserve("read", amount=3)
         transaction.set.assert_called_once()
-        self.assertEqual(transaction.set.call_args.args[1]["count"], 1000)
+        self.assertEqual(transaction.set.call_args.args[1]["count"], API_READ_DAILY_LIMIT)
 
-        exhausted, tx, _, _ = self.make_budget(998)
+        exhausted, tx, _, _ = self.make_budget(API_READ_DAILY_LIMIT - 2)
         with patch.object(firestore, "transactional", side_effect=lambda fn: fn):
             with self.assertRaises(MapStorageBudgetError):
                 exhausted.reserve("read", amount=3)
@@ -71,6 +72,34 @@ class FirestoreBudgetTest(TestCase):
             "count": 1,
             "limit": PUBLISHER_READ_MONTHLY_LIMIT,
         })
+
+    def test_galicia_reads_use_their_own_daily_allowance(self):
+        # Together the readers stay within the agreed 1,000 reads per day.
+        self.assertEqual((API_READ_DAILY_LIMIT, GALICIA_READ_DAILY_LIMIT), (800, 200))
+        documents = {}
+
+        def document(name):
+            ref = Mock()
+            ref.name = name
+            ref.get.side_effect = lambda transaction: Mock(
+                to_dict=lambda: documents.get(name)
+            )
+            return ref
+
+        budget, transaction, _, client = self.make_budget(0)
+        client.collection.return_value.document.side_effect = document
+        transaction.set.side_effect = lambda ref, data: documents.update({ref.name: data})
+        with patch.object(firestore, "transactional", side_effect=lambda fn: fn):
+            budget.reserve("galicia-read", amount=GALICIA_READ_DAILY_LIMIT)
+            with self.assertRaises(MapStorageBudgetError):
+                budget.reserve("galicia-read")
+            budget.reserve("read", amount=API_READ_DAILY_LIMIT)
+            with self.assertRaises(MapStorageBudgetError):
+                budget.reserve("read")
+        self.assertEqual(
+            {name.split("-", 1)[1]: data["count"] for name, data in documents.items()},
+            {"galicia-read-2026-11-22": 200, "api-read-2026-11-22": 800},
+        )
 
     def test_writes_use_shared_monthly_class_a_allowance(self):
         budget, transaction, ref, _ = self.make_budget(0, operation="write")

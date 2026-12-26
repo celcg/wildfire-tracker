@@ -269,12 +269,17 @@ class CloudMapSnapshotStore(MapSnapshotStore):
             name = f"map-snapshots/versions/{path.parent.name}/{path.name}"
         return self.bucket.blob(name)
 
-    def _read(self, path: Path, max_bytes: int) -> bytes:
+    def read_galicia_weather(self, day: date) -> bytes:
+        # A separate allowance keeps the weather view from spending the map's reads.
+        return self._read(self.directory / "galicia-weather" / f"{day.isoformat()}.geojson",
+                          GALICIA_WEATHER_MAX_BYTES, operation="galicia-read")
+
+    def _read(self, path: Path, max_bytes: int, *, operation: str = "read") -> bytes:
         try:
             # The range end is inclusive. Read one extra byte to detect overflow.
             reserved = self._request_reads_reserved.get()
             if self.writer or reserved is None:
-                self._reserve("read")
+                self._reserve(operation)
             elif reserved <= 0:
                 raise OSError("map request exceeded its read reservation")
             else:
