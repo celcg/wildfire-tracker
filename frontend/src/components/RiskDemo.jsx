@@ -34,23 +34,36 @@ function dateInGalicia(offset) {
 
 async function readJson(path, signal) {
   const response = await fetch(path, { signal });
-  if (response.status === 404) return null;
+  // Hosting answers unknown static paths with index.html and status 200.
+  const missingFile = path.startsWith("/galicia-data/") && response.headers.get("content-type")?.includes("text/html");
+  if (response.status === 404 || missingFile) return null;
   if (!response.ok) throw new Error("No se pudo cargar el artefacto");
   return response.json();
 }
 
 async function readPublishedForecast(signal) {
+  let failed = false;
   for (const offset of [1, 0]) {
     const target = dateInGalicia(offset);
     for (const path of ["/galicia-weather?day=" + target, "/galicia-data/" + target + ".geojson"]) {
-      const data = await readJson(path, signal).catch(() => null);
-      if (signal.aborted) return false;
+      const data = await readJson(path, signal).catch(() => false);
+      if (signal.aborted) return {};
       if (data?.target_date === target && data.mode === PROSPECTIVE &&
-          data.forecast_scope === "weather_only" && data.features?.length) return data;
+          data.forecast_scope === "weather_only" && data.features?.length) return { data, failed };
+      if (data !== null) failed = true;
     }
   }
-  return false;
+  return { data: null, failed };
 }
+
+async function readLocalForecast(signal) {
+  const params = new URLSearchParams({ mode: PROSPECTIVE, day: dateInGalicia(1) });
+  const data = await readJson("/api/risk-demo?" + params, signal).catch(() => false);
+  return data?.mode === PROSPECTIVE ? { data, failed: false } : { data: null, failed: data !== null };
+}
+
+// ISO dates sort as text; the run time separates two forecasts for the same day.
+const forecastVersion = (forecast) => forecast.target_date + (forecast.forecast_run_utc ?? "");
 
 function FitGalicia() {
   const map = useMap();
@@ -67,27 +80,29 @@ export function RiskDemo({ onNavigate }) {
   const formatProbability = (value) => value > 0 && value < 0.00001 ? "< " + percent.format(0.00001) : percent.format(value);
   const temperature = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const displayDate = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Madrid" });
-  const [tomorrow, setTomorrow] = useState(() => dateInGalicia(1));
+  const [, setToday] = useState(() => dateInGalicia(0));
   const [view, setView] = useState("temperature");
   const [forecast, setForecast] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [activity, setActivity] = useState(null);
 
   useEffect(() => {
     const request = new AbortController();
+    let shown = null;
     const refresh = async () => {
-      const target = dateInGalicia(1);
-      const params = new URLSearchParams({ mode: PROSPECTIVE, day: target });
-      const data = GALICIA_WEATHER_PREVIEW
-        ? await readPublishedForecast(request.signal)
-        : await readJson("/api/risk-demo?" + params, request.signal).catch(() => null);
+      const { data, failed } = await (GALICIA_WEATHER_PREVIEW ? readPublishedForecast : readLocalForecast)(request.signal);
       if (request.signal.aborted) return;
-      setTomorrow(target);
-      setForecast(data && data.mode === PROSPECTIVE ? data : false);
+      const replace = data && (!shown || forecastVersion(data) >= forecastVersion(shown));
+      if (replace) shown = data;
+      setForecast(shown ?? false);
+      setLoadFailed(!replace && failed);
     };
     void refresh();
     const timer = GALICIA_WEATHER_PREVIEW
       ? window.setInterval(() => { if (!document.hidden) void refresh(); }, 900_000)
       : undefined;
+    // Re-render when the date changes so the heading stays right across midnight.
+    const clock = window.setInterval(() => setToday(dateInGalicia(0)), 60_000);
     const activityPath = GALICIA_WEATHER_PREVIEW
       ? "/galicia-data/activity.json" : "/api/risk-demo/activity";
     readJson(activityPath, request.signal)
@@ -96,11 +111,14 @@ export function RiskDemo({ onNavigate }) {
     return () => {
       request.abort();
       window.clearInterval(timer);
+      window.clearInterval(clock);
     };
   }, []);
 
+  const tomorrow = dateInGalicia(1);
   const day = forecast?.target_date ?? tomorrow;
-  const forecastTitle = day === tomorrow ? "Previsión de mañana" : "Previsión de hoy";
+  const forecastTitle = day === tomorrow ? "Previsión de mañana"
+    : day === dateInGalicia(0) ? "Previsión de hoy" : "Última previsión disponible";
 
   const probabilityAvailable = Boolean(!GALICIA_WEATHER_PREVIEW && forecast && forecast.forecast_scope !== "weather_only" &&
     forecast.features.length && forecast.features.every(({ properties }) => Number.isFinite(properties.probability)));
@@ -110,8 +128,10 @@ export function RiskDemo({ onNavigate }) {
   const highest = !weather && forecast?.features.length
     ? Math.max(...forecast.features.map(({ properties }) => properties.probability)) : null;
   const mapStatus = forecast
-    ? forecast.features.length + t(" zonas del mapa (cuadrícula H3)")
-    : forecast === false ? t("La previsión de mañana todavía no está disponible") : t("Cargando la previsión…");
+    ? forecast.features.length + t(" zonas del mapa (cuadrícula H3)") +
+      (loadFailed ? ". " + t("No se pudo actualizar la previsión. Se mantiene la última cargada.") : "")
+    : forecast === null ? t("Cargando la previsión…")
+      : loadFailed ? t("No se pudo cargar la previsión") : t("La previsión de mañana todavía no está disponible");
 
   return (
     <main className="risk-demo" lang={language}>
@@ -151,15 +171,15 @@ export function RiskDemo({ onNavigate }) {
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 />
-                {forecast && <GeoJSON key={activeView + day} data={forecast} style={({ properties }) => {
+                {forecast && <GeoJSON key={activeView + forecastVersion(forecast) + language} data={forecast} style={({ properties }) => {
                   const value = weather ? properties.temperature_max : properties.probability;
                   const band = layer.thresholds.filter((edge) => value >= edge).length;
                   return { color: "#fcf7ed", weight: 0.9, fillOpacity: 0.82, fillColor: layer.colors[band] };
                 }} onEachFeature={({ properties }, cell) => {
                   cell.bindTooltip(weather
-                    ? temperature.format(properties.temperature_max) + " °C · humedad mín. " +
-                      temperature.format(properties.humidity_min) + " % · lluvia " +
-                      temperature.format(properties.rain_sum) + " mm · viento máx. " +
+                    ? temperature.format(properties.temperature_max) + " °C · " + t("humedad mín.") + " " +
+                      temperature.format(properties.humidity_min) + " % · " + t("lluvia") + " " +
+                      temperature.format(properties.rain_sum) + " mm · " + t("viento máx.") + " " +
                       temperature.format(properties.wind_max) + " m/s"
                     : formatProbability(properties.probability));
                 }} />}
