@@ -3,6 +3,7 @@ import axe from "axe-core";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
+import { getFireKey } from "../domain/firePresentation";
 import { DataErrorNotice } from "./DataErrorNotice";
 import { DataExplorer } from "./DataExplorer";
 import { IncidentSummary } from "./IncidentSummary";
@@ -142,6 +143,76 @@ test("opens the page that contains a map-selected record", async () => {
   expect(
     await screen.findByRole("button", { name: "Show on map again" }),
   ).toHaveFocus();
+});
+
+function explorer(props) {
+  return (
+    <DataExplorer
+      fires={[]}
+      incidents={[]}
+      layer="detections"
+      onShowOnMap={() => {}}
+      selectedKey={null}
+      selectedResultRef={createRef()}
+      {...props}
+    />
+  );
+}
+const goToNextPage = () => userEvent.click(screen.getByRole("button", { name: "Next" }));
+
+test("a selection opens its page and then allows free paging", async () => {
+  const fires = createFires(45);
+  const { rerender } = render(explorer());
+  rerender(explorer({ fires }));
+  expect(screen.getByText("Showing 1–20 of 45")).toBeVisible();
+
+  const selected = { fires, selectedKey: getFireKey(fires[27]) };
+  rerender(explorer(selected));
+  expect(screen.getByText("Showing 21–40 of 45")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Show on map again" })).toBeVisible();
+
+  await goToNextPage();
+  rerender(explorer(selected));
+  expect(screen.getByText("Showing 41–45 of 45")).toBeVisible();
+});
+
+test("a new time window with as many results starts on page 1", async () => {
+  const { rerender } = render(explorer());
+  rerender(explorer({ fires: createFires(45) }));
+  await goToNextPage();
+  expect(screen.getByText("Showing 21–40 of 45")).toBeVisible();
+
+  const otherDay = createFires(45).map((item) => ({ ...item, acq_date: "2026-09-22" }));
+  rerender(explorer({ fires: otherDay }));
+  expect(screen.getByText("Showing 1–20 of 45")).toBeVisible();
+});
+
+test("changing layer and coming back starts on page 1", async () => {
+  const fires = createFires(45);
+  const { rerender } = render(explorer());
+  rerender(explorer({ fires }));
+  await goToNextPage();
+
+  rerender(explorer({ fires, incidents: [incident], layer: "clusters" }));
+  expect(screen.getByText("1 result")).toBeVisible();
+  rerender(explorer({ fires }));
+  expect(screen.getByText("Showing 1–20 of 45")).toBeVisible();
+});
+
+test("new data with a different count keeps the selected record in view", () => {
+  const fires = createFires(45);
+  const selectedKey = getFireKey(fires[19]);
+  const { rerender } = render(explorer());
+  rerender(explorer({ fires, selectedKey }));
+  expect(screen.getByText("Showing 1–20 of 45")).toBeVisible();
+
+  const newest = { ...fire, latitude: 40, acq_time: "2300" };
+  rerender(explorer({ fires: [newest, ...fires], selectedKey }));
+  expect(screen.getByText("Showing 21–40 of 46")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Show on map again" })).toBeVisible();
+
+  rerender(explorer({ fires: [newest], selectedKey }));
+  expect(screen.getByText("1 result")).toBeVisible();
 });
 
 test("primary loading, error, and result states have no axe violations", async () => {
