@@ -23,6 +23,7 @@ $previousPythonPath = $env:PYTHONPATH
 $previousOut = $env:VITE_OUT_DIR
 $previousFlag = $env:VITE_GALICIA_WEATHER_PREVIEW
 $previousApi = $env:VITE_API_URL
+$previousActivity = $env:GALICIA_ACTIVITY_FILE
 
 try {
     $paths = @((Join-Path $root 'ml/src'), (Join-Path $root 'backend')) +
@@ -32,12 +33,9 @@ try {
     $report = & $pythonExecutable -m wildfire_risk.release_check $weatherFile $boundaryFile $sourcesFile --day $Day --winter-report $winterReport
     if ($LASTEXITCODE -ne 0) { throw 'Weather artifact did not pass the release check.' }
     $manifest = ($report -join [Environment]::NewLine) | ConvertFrom-Json
-    $activity = Get-Item -LiteralPath $activityFile
-    if ($activity.Length -gt 2000000) { throw 'Activity data exceeds the preview size limit.' }
-    $activityDocument = Get-Content -LiteralPath $activityFile -Raw | ConvertFrom-Json
-    if (-not $activityDocument.periods -or -not $activityDocument.days) {
-        throw 'Activity data does not match the Galicia preview contract.'
-    }
+    $env:GALICIA_ACTIVITY_FILE = $activityFile
+    & node (Join-Path $root 'frontend/scripts/copyGaliciaActivity.js') --check
+    if ($LASTEXITCODE -ne 0) { throw 'Activity data does not match the Galicia preview contract.' }
 
     $env:VITE_GALICIA_WEATHER_PREVIEW = 'true'
     if ($LocalApi) { $env:VITE_API_URL = '/api' }
@@ -63,4 +61,5 @@ try {
     $env:VITE_OUT_DIR = $previousOut
     $env:VITE_GALICIA_WEATHER_PREVIEW = $previousFlag
     $env:VITE_API_URL = $previousApi
+    $env:GALICIA_ACTIVITY_FILE = $previousActivity
 }

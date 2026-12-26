@@ -122,7 +122,8 @@ Firebase Hosting publishes `dist/`.
 Firebase/App Check variables are available in the shell or a production env
 file. This prevents publishing a bundle that Cloud Run will reject for missing
 App Check. It also fails unless the Galicia page is enabled and the activity file
-exists, has at most 2,000,000 bytes, and contains non-empty `periods` and `days`.
+exists, has at most 2,000,000 bytes, and contains the `periods` and `days` fields
+that the calendar reads.
 After Vite finishes, it copies that file to `galicia-data/activity.json` in the
 output directory. The daily weather is not part of the bundle; Hosting serves it
 through the `/galicia-weather` rewrite. `npm run build` needs none of these
