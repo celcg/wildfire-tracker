@@ -148,6 +148,7 @@ runner prints aggregate metrics only and must not be used in normal test suites.
 | `test_logging.py` | Privacy and HTTP logging | Logging, redaction, request IDs, rotation, or CORS changes |
 | `test_historical_ingest.py` | Persistence and Scheduler | Historical IDs, ingestion, Scheduler auth, BigQuery SQL/schema/migration changes |
 | `test_published_map.py` | Local storage and API contract | Atomic publication, version pinning, read-only snapshot routes and bounded batch responses |
+| `test_galicia_weather.py` | Storage and API contract | Galicia weather route, Madrid date window, forecast validation, in-process caching or weather artifact storage changes |
 | `test_performance_benchmark.py` | Synthetic benchmark contract | Benchmark dataset or reported metric changes |
 
 `run_smoke_tests.py` selects representative tests across these boundaries. It is

@@ -14,10 +14,10 @@ from published_map import get_map_store
 LOCAL = ZoneInfo("Europe/Madrid")
 CACHE_SECONDS = 300
 _read_lock = Lock()
+_FAILED = object()
 
 
-@lru_cache(maxsize=8)
-def _load_day(day: date, cache_window: int) -> bytes | None:
+def _read_day(day: date) -> bytes | None:
     store = get_map_store(MAP_SNAPSHOT_DIR, MAP_SNAPSHOT_BUCKET)
     try:
         content = store.read_galicia_weather(day)
@@ -33,15 +33,24 @@ def _load_day(day: date, cache_window: int) -> bytes | None:
     return content
 
 
+@lru_cache(maxsize=8)
+def _load_day(day: date, cache_window: int) -> bytes | object | None:
+    # lru_cache does not keep exceptions. Return a marker so that a failure cannot
+    # spend the read budget shared with the map on every request.
+    try:
+        return _read_day(day)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
+        return _FAILED
+
+
 def galicia_weather(day: date) -> Response:
     today = datetime.now(LOCAL).date()
     if day not in (today, today + timedelta(days=1)):
         raise HTTPException(404, "Weather forecast date unavailable")
-    try:
-        with _read_lock:
-            content = _load_day(day, int(monotonic() // CACHE_SECONDS))
-    except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        raise HTTPException(503, "Weather forecast unavailable", headers={"Retry-After": "60"}) from None
+    with _read_lock:
+        content = _load_day(day, int(monotonic() // CACHE_SECONDS))
+    if content is _FAILED:
+        raise HTTPException(503, "Weather forecast unavailable", headers={"Retry-After": "60"})
     if content is None:
         return Response(status_code=404, headers={"Cache-Control": "public, max-age=60, s-maxage=300"})
     return Response(content, media_type="application/geo+json",
