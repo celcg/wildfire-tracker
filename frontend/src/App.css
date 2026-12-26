@@ -379,16 +379,16 @@ h2 {
 .fire-map .leaflet-popup-tip { border-radius: 8px; color: #f2f5f4; background: rgba(20, 35, 40, 0.98); }
 .fire-map .leaflet-popup-content-wrapper { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32); }
 /* Leaves room for the padding set in FireMap.jsx, the tip and the margins. */
-.fire-map .leaflet-popup-content {
-  max-width: calc(100cqw - 68px);
+.fire-map .leaflet-popup-content { max-width: calc(100cqw - 68px); line-height: 1.4; }
+.popup-content {
   max-height: calc(100cqh - 202px);
   overflow-y: auto;
-  line-height: 1.4;
   /* The light edge shows that there is more to scroll; the cover hides it at the end. */
   background:
     linear-gradient(transparent, rgb(20, 35, 40) 60%) bottom / 100% 40px no-repeat local,
     linear-gradient(transparent, rgba(255, 176, 46, 0.3)) bottom / 100% 16px no-repeat scroll;
 }
+.popup-content:focus-visible { outline: 3px solid #ffb02e; outline-offset: 4px; }
 .fire-map a.leaflet-popup-close-button { color: #c8d5d4; }
 .fire-map a.leaflet-popup-close-button:hover,
 .fire-map a.leaflet-popup-close-button:focus { color: #fff; }

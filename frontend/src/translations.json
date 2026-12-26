@@ -983,5 +983,15 @@
     "en": "Unknown",
     "es": "Desconocida",
     "gl": "Descoñecida"
+  },
+  "Detection details": {
+    "en": "Detection details",
+    "es": "Detalles de la detección",
+    "gl": "Detalles da detección"
+  },
+  "Possible cluster details": {
+    "en": "Possible cluster details",
+    "es": "Detalles del posible foco",
+    "gl": "Detalles do posible foco"
   }
 }

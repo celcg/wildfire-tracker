@@ -152,6 +152,24 @@ test("show on map can navigate repeatedly without clearing the selection", async
   expect(mapMocks.flyTo).toHaveBeenCalledTimes(2);
 });
 
+test.each(["button", "Escape"])("returning by %s reaches a record on page 2", async (method) => {
+  const manyFires = Array.from({ length: 45 }, (_, index) => ({
+    ...fire,
+    latitude: 40 + index * 0.01,
+  }));
+  const { rerender } = render(<Harness fires={[]} />);
+  rerender(<Harness fires={manyFires} />);
+
+  await userEvent.click(screen.getAllByRole("button", { name: "map result" })[27]);
+  if (method === "button") {
+    await userEvent.click(screen.getByRole("button", { name: "Return to selected record" }));
+  } else {
+    fireEvent.keyDown(screen.getByTestId("fire-map"), { key: "Escape" });
+  }
+  expect(screen.getByRole("button", { name: "Show on map again" })).toHaveFocus();
+  expect(screen.getByText(/40\.2700/)).toBeVisible();
+});
+
 const isWaiting = () =>
   ["zoomend", "dragstart", "zoomstart", "popupclose"].map((event) => mapMocks.map.listens(event));
 const WAITING = [true, true, true, true];
@@ -245,7 +263,22 @@ test("map opens on the whole peninsula and allows a wider zoom", () => {
   expect(map).toHaveAttribute("data-min-zoom", "4");
 });
 
+// jsdom has no layout: each test decides whether the popup content overflows.
+let contentHeight = 0;
+beforeAll(() => {
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback) { this.callback = callback; }
+    observe(element) {
+      Object.defineProperty(element, "scrollHeight", { value: contentHeight });
+      this.callback();
+    }
+    disconnect() {}
+  });
+});
+afterAll(() => vi.unstubAllGlobals());
+
 beforeEach(() => {
+  contentHeight = 0;
   vi.clearAllMocks();
   setLanguage("en");
 });
@@ -325,4 +358,19 @@ test("open cluster popups follow the selected language", () => {
     "Lapso observadoObservación única", "TendenciaEn aumento", "ConfianzaBaixa",
     "23 de setembro de 2026, 10:15 UTC",
   ]) expect(popup).toHaveTextContent(text);
+});
+
+test("popup content is a named keyboard stop only when it scrolls", () => {
+  const cluster = <FireMap {...mapProps} fires={[]} incidents={[incident]} layer="clusters" />;
+  const { unmount } = render(cluster);
+  expect(screen.queryByRole("region", { name: "Possible cluster details" })).toBeNull();
+  unmount();
+
+  contentHeight = 500;
+  render(cluster);
+  expect(screen.getByRole("region", { name: "Possible cluster details" })).toHaveAttribute("tabindex", "0");
+  act(() => setLanguage("es"));
+  expect(screen.getByRole("region", { name: "Detalles del posible foco" })).toBeVisible();
+  act(() => setLanguage("gl"));
+  expect(screen.getByRole("region", { name: "Detalles do posible foco" })).toBeVisible();
 });

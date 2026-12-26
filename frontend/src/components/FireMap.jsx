@@ -1,5 +1,5 @@
 import { getLocale, t, useLanguage } from "../services/i18n";
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CircleMarker,
   MapContainer,
@@ -37,11 +37,35 @@ import { MapControls } from "./MapControls";
 import { MapStatus } from "./MapStatus";
 
 // Opening a popup pans the map until it clears the zoom buttons and the return
-// button. The size limits in App.css (.leaflet-popup-content) match these values.
+// button. The size limits in App.css (.popup-content) match these values.
 const POPUP_PADDING = {
   autoPanPaddingTopLeft: [10, 78],
   autoPanPaddingBottomRight: [10, 76],
 };
+
+/** Keyboard users need to focus the content to scroll it when it does not fit. */
+function PopupContent({ children, label }) {
+  const contentRef = useRef(null);
+  const [scrolls, setScrolls] = useState(false);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    const observer = new ResizeObserver(() =>
+      setScrolls(content.scrollHeight > content.clientHeight),
+    );
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollProps = scrolls
+    ? { "aria-label": label, role: "region", tabIndex: 0 }
+    : null;
+  return (
+    <div className="popup-content" ref={contentRef} {...scrollProps}>
+      {children}
+    </div>
+  );
+}
 
 /**
  * Markers are the expensive part of this page. Memoization keeps them stable
@@ -85,25 +109,27 @@ const FireMarkers = memo(function FireMarkers({
         }}
       >
         <Popup {...POPUP_PADDING}>
-          <strong>{t(getIntensityTitle(fire.frp))}</strong>
-          <dl className="detection-data">
-            <div>
-              <dt>{t("Observed")}</dt>
-              <dd>{t(formatDetectionObservedAt(fire, getLocale()))}</dd>
-            </div>
-            <div>
-              <dt>{t("Satellite")}</dt>
-              <dd>{fire.satellite}</dd>
-            </div>
-            <div>
-              <dt>{t("Confidence (category)")}</dt>
-              <dd>{t(formatConfidence(fire.confidence))}</dd>
-            </div>
-            <div>
-              <dt>FRP (MW)</dt>
-              <dd>{t(formatFrp(fire.frp, getLocale()))}</dd>
-            </div>
-          </dl>
+          <PopupContent label={t("Detection details")}>
+            <strong>{t(getIntensityTitle(fire.frp))}</strong>
+            <dl className="detection-data">
+              <div>
+                <dt>{t("Observed")}</dt>
+                <dd>{t(formatDetectionObservedAt(fire, getLocale()))}</dd>
+              </div>
+              <div>
+                <dt>{t("Satellite")}</dt>
+                <dd>{fire.satellite}</dd>
+              </div>
+              <div>
+                <dt>{t("Confidence (category)")}</dt>
+                <dd>{t(formatConfidence(fire.confidence))}</dd>
+              </div>
+              <div>
+                <dt>FRP (MW)</dt>
+                <dd>{t(formatFrp(fire.frp, getLocale()))}</dd>
+              </div>
+            </dl>
+          </PopupContent>
         </Popup>
       </CircleMarker>
     );
@@ -149,45 +175,47 @@ const IncidentAreas = memo(function IncidentAreas({
             </Tooltip>
           ) : null}
           <Popup {...POPUP_PADDING}>
-            <strong>{t(getIncidentTitle(incident.total_frp_mw))}</strong>
-            <p className="incident-id">{incident.id}</p>
-            <dl className="detection-data">
-              <div>
-                <dt>{t("Detections")}</dt>
-                <dd>{incident.detection_count}</dd>
-              </div>
-              <div>
-                <dt>{t("Total FRP")}</dt>
-                <dd>{t(formatFrp(incident.total_frp_mw, getLocale()))}</dd>
-              </div>
-              <div>
-                <dt>{t("Peak FRP")}</dt>
-                <dd>{t(formatFrp(incident.maximum_frp_mw, getLocale()))}</dd>
-              </div>
-              <div>
-                <dt>{t("First observed")}</dt>
-                <dd>{t(formatObservedAt(incident.first_detected_at, getLocale()))}</dd>
-              </div>
-              <div>
-                <dt>{t("Last observed")}</dt>
-                <dd>{t(formatObservedAt(incident.last_detected_at, getLocale()))}</dd>
-              </div>
-              <div>
-                <dt>{t("Observed span")}</dt>
-                <dd>{t(formatDuration(incident.duration_hours, getLocale()))}</dd>
-              </div>
-              <div>
-                <dt>{t("Trend")}</dt>
-                <dd>{t(formatTrend(incident.trend))}</dd>
-              </div>
-              <div>
-                <dt>{t("Confidence")}</dt>
-                <dd>{t(formatConfidence(incident.confidence))}</dd>
-              </div>
-            </dl>
-            <p className="incident-note">
-              {t("The shaded area helps interpret the detections. It does not show the measured perimeter of the burned area.")}
-            </p>
+            <PopupContent label={t("Possible cluster details")}>
+              <strong>{t(getIncidentTitle(incident.total_frp_mw))}</strong>
+              <p className="incident-id">{incident.id}</p>
+              <dl className="detection-data">
+                <div>
+                  <dt>{t("Detections")}</dt>
+                  <dd>{incident.detection_count}</dd>
+                </div>
+                <div>
+                  <dt>{t("Total FRP")}</dt>
+                  <dd>{t(formatFrp(incident.total_frp_mw, getLocale()))}</dd>
+                </div>
+                <div>
+                  <dt>{t("Peak FRP")}</dt>
+                  <dd>{t(formatFrp(incident.maximum_frp_mw, getLocale()))}</dd>
+                </div>
+                <div>
+                  <dt>{t("First observed")}</dt>
+                  <dd>{t(formatObservedAt(incident.first_detected_at, getLocale()))}</dd>
+                </div>
+                <div>
+                  <dt>{t("Last observed")}</dt>
+                  <dd>{t(formatObservedAt(incident.last_detected_at, getLocale()))}</dd>
+                </div>
+                <div>
+                  <dt>{t("Observed span")}</dt>
+                  <dd>{t(formatDuration(incident.duration_hours, getLocale()))}</dd>
+                </div>
+                <div>
+                  <dt>{t("Trend")}</dt>
+                  <dd>{t(formatTrend(incident.trend))}</dd>
+                </div>
+                <div>
+                  <dt>{t("Confidence")}</dt>
+                  <dd>{t(formatConfidence(incident.confidence))}</dd>
+                </div>
+              </dl>
+              <p className="incident-note">
+                {t("The shaded area helps interpret the detections. It does not show the measured perimeter of the burned area.")}
+              </p>
+            </PopupContent>
           </Popup>
         </Polygon>
       );

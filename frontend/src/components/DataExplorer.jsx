@@ -149,7 +149,6 @@ export function DataExplorer({
   useLanguage();
   const showClusters = layer === "clusters";
   const results = showClusters ? incidents : fires;
-  const scopeKey = `${layer}:${results.length}`;
   const selectedIndex = selectedKey
     ? results.findIndex((result) =>
         showClusters
@@ -157,25 +156,23 @@ export function DataExplorer({
           : getFireKey(result) === selectedKey,
       )
     : -1;
-  const [pageState, setPageState] = useState({
-    page: 1,
-    focusRequest,
-    scopeKey,
-    selectedKey: null,
-  });
-  const requestedPage =
-    pageState.scopeKey !== scopeKey
-      ? 1
-      : pageState.selectedKey !== selectedKey ||
-          pageState.focusRequest !== focusRequest
-        ? getPageForIndex(selectedIndex)
-        : pageState.page;
+  const [pageState, setPageState] = useState({ page: 1 });
+  let requestedPage = pageState.page;
+  // New data, a new selection or a return request shows the selected record's
+  // page, or the first one. Until the next change, the visitor pages freely.
+  if (
+    pageState.results !== results ||
+    pageState.selectedKey !== selectedKey ||
+    pageState.focusRequest !== focusRequest
+  ) {
+    requestedPage = getPageForIndex(selectedIndex);
+    setPageState({ focusRequest, page: requestedPage, results, selectedKey });
+  }
   const pagination = useMemo(
     () => paginate(results, requestedPage),
     [requestedPage, results],
   );
-  const changePage = (page) =>
-    setPageState({ focusRequest, page, scopeKey, selectedKey });
+  const changePage = (page) => setPageState({ ...pageState, page });
 
   const handleExplorerKeyDown = (event) => {
     if (event.key === "Escape" && selectedKey) {
