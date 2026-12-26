@@ -1,14 +1,19 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import App from './App.jsx'
 import { GALICIA_AVAILABLE, GALICIA_PATH } from './config/galiciaPreview.js'
-import { t } from './services/i18n.js'
+import { t, useLanguage } from './services/i18n.js'
 
 const RiskDemo = GALICIA_AVAILABLE
   ? lazy(() => import('./components/RiskDemo.jsx').then(({ RiskDemo }) => ({ default: RiskDemo })))
   : null
 
 export function WildfireRouter({ root }) {
+  const language = useLanguage()
   const [path, setPath] = useState(window.location.pathname)
+
+  useEffect(() => {
+    document.title = `Wildfire Tracker · ${t("Iberian Peninsula")}`
+  }, [language])
 
   useEffect(() => {
     const updatePath = () => setPath(window.location.pathname)

@@ -19,9 +19,10 @@ export function getMapStatusText({ layer, loading, observationWindow }) {
     : `No satellite detections were returned for ${observationWindow.toLowerCase()}.`;
 }
 
-export function formatDataAge(sourceUpdatedAt) {
+/** The translator is a parameter so plural forms stay whole and testable. */
+export function formatDataAge(sourceUpdatedAt, t = (text) => text) {
   if (!Number.isFinite(sourceUpdatedAt)) {
-    return "an earlier update";
+    return t("an earlier update");
   }
 
   const elapsedMinutes = Math.max(
@@ -29,9 +30,13 @@ export function formatDataAge(sourceUpdatedAt) {
     Math.round((Date.now() - sourceUpdatedAt) / 60_000),
   );
   if (elapsedMinutes < 60) {
-    return `${elapsedMinutes} minute${elapsedMinutes === 1 ? "" : "s"} ago`;
+    return elapsedMinutes === 1
+      ? t("1 minute ago")
+      : t("{count} minutes ago").replace("{count}", elapsedMinutes);
   }
 
   const elapsedHours = Math.round(elapsedMinutes / 60);
-  return `${elapsedHours} hour${elapsedHours === 1 ? "" : "s"} ago`;
+  return elapsedHours === 1
+    ? t("1 hour ago")
+    : t("{count} hours ago").replace("{count}", elapsedHours);
 }

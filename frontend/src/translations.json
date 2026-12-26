@@ -868,5 +868,140 @@
     "en": "Updating detections…",
     "es": "Actualizando detecciones…",
     "gl": "Actualizando deteccións…"
+  },
+  "Low thermal intensity": {
+    "en": "Low thermal intensity",
+    "es": "Intensidad térmica baja",
+    "gl": "Intensidade térmica baixa"
+  },
+  "Moderate thermal intensity": {
+    "en": "Moderate thermal intensity",
+    "es": "Intensidad térmica moderada",
+    "gl": "Intensidade térmica moderada"
+  },
+  "High thermal intensity": {
+    "en": "High thermal intensity",
+    "es": "Intensidad térmica alta",
+    "gl": "Intensidade térmica alta"
+  },
+  "Extreme thermal intensity": {
+    "en": "Extreme thermal intensity",
+    "es": "Intensidad térmica extrema",
+    "gl": "Intensidade térmica extrema"
+  },
+  "Low aggregate intensity": {
+    "en": "Low aggregate intensity",
+    "es": "Intensidad agregada baja",
+    "gl": "Intensidade agregada baixa"
+  },
+  "Moderate aggregate intensity": {
+    "en": "Moderate aggregate intensity",
+    "es": "Intensidad agregada moderada",
+    "gl": "Intensidade agregada moderada"
+  },
+  "High aggregate intensity": {
+    "en": "High aggregate intensity",
+    "es": "Intensidad agregada alta",
+    "gl": "Intensidade agregada alta"
+  },
+  "Extreme aggregate intensity": {
+    "en": "Extreme aggregate intensity",
+    "es": "Intensidad agregada extrema",
+    "gl": "Intensidade agregada extrema"
+  },
+  "Confidence (category)": {
+    "en": "Confidence (category)",
+    "es": "Confianza (categoría)",
+    "gl": "Confianza (categoría)"
+  },
+  "Not available": {
+    "en": "Not available",
+    "es": "No disponible",
+    "gl": "Non dispoñible"
+  },
+  "Single observation": {
+    "en": "Single observation",
+    "es": "Observación única",
+    "gl": "Observación única"
+  },
+  "Increasing": {
+    "en": "Increasing",
+    "es": "En aumento",
+    "gl": "En aumento"
+  },
+  "Stable": {
+    "en": "Stable",
+    "es": "Estable",
+    "gl": "Estable"
+  },
+  "Decreasing": {
+    "en": "Decreasing",
+    "es": "En descenso",
+    "gl": "En descenso"
+  },
+  "1 detection near {location}": {
+    "en": "1 detection near {location}",
+    "es": "1 detección cerca de {location}",
+    "gl": "1 detección preto de {location}"
+  },
+  "{count} detections near {location}": {
+    "en": "{count} detections near {location}",
+    "es": "{count} detecciones cerca de {location}",
+    "gl": "{count} deteccións preto de {location}"
+  },
+  "an earlier update": {
+    "en": "an earlier update",
+    "es": "actualización anterior",
+    "gl": "actualización anterior"
+  },
+  "1 minute ago": {
+    "en": "1 minute ago",
+    "es": "hace 1 minuto",
+    "gl": "hai 1 minuto"
+  },
+  "{count} minutes ago": {
+    "en": "{count} minutes ago",
+    "es": "hace {count} minutos",
+    "gl": "hai {count} minutos"
+  },
+  "1 hour ago": {
+    "en": "1 hour ago",
+    "es": "hace 1 hora",
+    "gl": "hai 1 hora"
+  },
+  "{count} hours ago": {
+    "en": "{count} hours ago",
+    "es": "hace {count} horas",
+    "gl": "hai {count} horas"
+  },
+  "Zoom in": {
+    "en": "Zoom in",
+    "es": "Acercar",
+    "gl": "Achegar"
+  },
+  "Zoom out": {
+    "en": "Zoom out",
+    "es": "Alejar",
+    "gl": "Afastar"
+  },
+  "Close popup": {
+    "en": "Close popup",
+    "es": "Cerrar ventana emergente",
+    "gl": "Pechar a xanela emerxente"
+  },
+  "A JavaScript library for interactive maps": {
+    "en": "A JavaScript library for interactive maps",
+    "es": "Biblioteca de JavaScript para mapas interactivos",
+    "gl": "Biblioteca de JavaScript para mapas interactivos"
+  },
+  "&copy; OpenStreetMap contributors": {
+    "en": "&copy; OpenStreetMap contributors",
+    "es": "&copy; Colaboradores de OpenStreetMap",
+    "gl": "&copy; Colaboradores do OpenStreetMap"
+  },
+  "Unknown confidence": {
+    "en": "Unknown",
+    "es": "Desconocida",
+    "gl": "Descoñecida"
   }
 }

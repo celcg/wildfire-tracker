@@ -7,7 +7,7 @@ export function StaleDataNotice({ sourceUpdatedAt }) {
     <p className="stale-data-notice" role="status">
       <span aria-hidden="true">!</span>
       <span>
-        <strong>{t("Source data age")} · {formatDataAge(sourceUpdatedAt)}</strong>
+        <strong>{t("Source data age")} · {formatDataAge(sourceUpdatedAt, t)}</strong>
         {t("NASA FIRMS is temporarily unavailable. Showing the last successful source update.")}
       </span>
     </p>

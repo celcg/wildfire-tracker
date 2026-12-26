@@ -15,22 +15,25 @@ import {
   MAP_CONFIG,
 } from "../config/fireConfig";
 import {
-  formatAcquisitionTime,
   formatConfidence,
+  formatDetectionObservedAt,
   formatFrp,
   formatObservedAt,
   getFireKey,
   getIntensity,
   getIntensityRange,
+  getIntensityTitle,
 } from "../domain/firePresentation";
 import {
   formatDuration,
   formatIncidentRange,
   formatTrend,
   getIncidentSeverity,
+  getIncidentTitle,
   hasClusterArea,
 } from "../domain/incidentPresentation";
 import { DataGuide } from "./DataGuide";
+import { MapControls } from "./MapControls";
 import { MapStatus } from "./MapStatus";
 
 /**
@@ -75,27 +78,23 @@ const FireMarkers = memo(function FireMarkers({
         }}
       >
         <Popup>
-          <strong>{intensity.name} thermal intensity</strong>
+          <strong>{t(getIntensityTitle(fire.frp))}</strong>
           <dl className="detection-data">
             <div>
-              <dt>{t("Date")}</dt>
-              <dd>{fire.acq_date}</dd>
-            </div>
-            <div>
-              <dt>{t("Time (UTC)")}</dt>
-              <dd>{t(formatAcquisitionTime(fire.acq_time))}</dd>
+              <dt>{t("Observed")}</dt>
+              <dd>{t(formatDetectionObservedAt(fire, getLocale()))}</dd>
             </div>
             <div>
               <dt>{t("Satellite")}</dt>
               <dd>{fire.satellite}</dd>
             </div>
             <div>
-              <dt>Confidence (category)</dt>
-              <dd>{formatConfidence(fire.confidence)}</dd>
+              <dt>{t("Confidence (category)")}</dt>
+              <dd>{t(formatConfidence(fire.confidence))}</dd>
             </div>
             <div>
               <dt>FRP (MW)</dt>
-              <dd>{formatFrp(fire.frp)}</dd>
+              <dd>{t(formatFrp(fire.frp))}</dd>
             </div>
           </dl>
         </Popup>
@@ -143,7 +142,7 @@ const IncidentAreas = memo(function IncidentAreas({
             </Tooltip>
           ) : null}
           <Popup>
-            <strong>{severity.name} aggregate intensity</strong>
+            <strong>{t(getIncidentTitle(incident.total_frp_mw))}</strong>
             <p className="incident-id">{incident.id}</p>
             <dl className="detection-data">
               <div>
@@ -152,11 +151,11 @@ const IncidentAreas = memo(function IncidentAreas({
               </div>
               <div>
                 <dt>{t("Total FRP")}</dt>
-                <dd>{formatFrp(incident.total_frp_mw)}</dd>
+                <dd>{t(formatFrp(incident.total_frp_mw))}</dd>
               </div>
               <div>
                 <dt>{t("Peak FRP")}</dt>
-                <dd>{formatFrp(incident.maximum_frp_mw)}</dd>
+                <dd>{t(formatFrp(incident.maximum_frp_mw))}</dd>
               </div>
               <div>
                 <dt>{t("First observed")}</dt>
@@ -168,15 +167,15 @@ const IncidentAreas = memo(function IncidentAreas({
               </div>
               <div>
                 <dt>{t("Observed span")}</dt>
-                <dd>{formatDuration(incident.duration_hours)}</dd>
+                <dd>{t(formatDuration(incident.duration_hours))}</dd>
               </div>
               <div>
                 <dt>{t("Trend")}</dt>
-                <dd>{formatTrend(incident.trend)}</dd>
+                <dd>{t(formatTrend(incident.trend))}</dd>
               </div>
               <div>
                 <dt>{t("Confidence")}</dt>
-                <dd>{formatConfidence(incident.confidence)}</dd>
+                <dd>{t(formatConfidence(incident.confidence))}</dd>
               </div>
             </dl>
             <p className="incident-note">
@@ -400,14 +399,16 @@ export function FireMap({
           minZoom={MAP_CONFIG.minZoom}
           scrollWheelZoom
           tabIndex={0}
+          zoomControl={false}
         >
+          <MapControls />
           <MapSelectionController
             layerInstances={layerInstances}
             navigationRequest={mapNavigationRequest}
             selectedResult={selectedResult}
           />
           <TileLayer
-            attribution={MAP_CONFIG.attribution}
+            attribution={t(MAP_CONFIG.attribution)}
             url={MAP_CONFIG.tileUrl}
           />
           {showClusters ? (
