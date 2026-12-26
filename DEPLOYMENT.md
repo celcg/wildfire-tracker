@@ -95,26 +95,44 @@ metadata have been inspected.
 ## Frontend Build Strategy
 
 Build with the production API and public Firebase/App Check values from the
-deployment environment:
+deployment environment. The Galicia page also needs these two variables:
+
+- `VITE_GALICIA_WEATHER_PREVIEW` must be exactly `true`. With any other value
+  Vite leaves the Galicia page out of the bundle.
+- `GALICIA_ACTIVITY_FILE` is the path of the historical `activity.json`, absolute
+  or relative to `frontend/`. The file is generated locally, normally as
+  `ml/artifacts/historical-demo/activity.json`, and git ignores it on purpose, so
+  a fresh clone or worktree does not contain it. Do not commit it.
 
 ```bash
 cd frontend
 npm ci
 npm test
 npm run lint
-npm run build:production
-firebase deploy --only hosting
+export VITE_GALICIA_WEATHER_PREVIEW=true
+export GALICIA_ACTIVITY_FILE=/path/to/historical-demo/activity.json
+npm run build:production && firebase deploy --only hosting
 ```
+
+In PowerShell, set the variables with `$env:NAME = 'value'` and run the deploy
+only if the build succeeded. Leave `VITE_OUT_DIR` unset for a deployment, because
+Firebase Hosting publishes `dist/`.
 
 `build:production` fails before Vite runs unless `VITE_API_URL` and all four
 Firebase/App Check variables are available in the shell or a production env
 file. This prevents publishing a bundle that Cloud Run will reject for missing
-App Check.
+App Check. It also fails unless the Galicia page is enabled and the activity file
+exists, has at most 2,000,000 bytes, and contains non-empty `periods` and `days`.
+After Vite finishes, it copies that file to `galicia-data/activity.json` in the
+output directory. The daily weather is not part of the bundle; Hosting serves it
+through the `/galicia-weather` rewrite. `npm run build` needs none of these
+variables and is not a release build.
 
 After deployment, open the canonical Hosting URL and verify that the page loads,
 the API returns detections, App Check succeeds, and both map layers can be
-selected. If the release is unhealthy, use Firebase Hosting release history to
-roll back to the prior version.
+selected. Open `/risk-demo` and verify that the Galicia page shows the weather
+map and the activity calendar. If the release is unhealthy, use Firebase Hosting
+release history to roll back to the prior version.
 
 ## Schema Order
 

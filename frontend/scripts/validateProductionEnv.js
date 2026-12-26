@@ -1,4 +1,5 @@
 import { loadEnv } from "vite";
+import { readGaliciaActivity } from "./galiciaActivity.js";
 
 const requiredVariables = [
   "VITE_API_URL",
@@ -49,4 +50,19 @@ if (missingVariables.length > 0) {
     );
     process.exitCode = 1;
   }
+}
+
+if (environment.VITE_GALICIA_WEATHER_PREVIEW !== "true") {
+  console.error(
+    'VITE_GALICIA_WEATHER_PREVIEW must be exactly "true"; otherwise the ' +
+      "production site is published without the Galicia page.",
+  );
+  process.exitCode = 1;
+}
+
+try {
+  readGaliciaActivity(environment);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
 }
