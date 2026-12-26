@@ -44,3 +44,38 @@ class WeatherCaptureTest(unittest.TestCase):
         )
         self.assertFalse(late["captured_by_cutoff"])
         self.assertEqual(late["stations"]["10045"]["reading_timestamps"], 3)
+
+
+    def test_all_station_summary_keeps_nonpilot_stations_and_rejects_naive_time(self):
+        payload = {"listHorarios": [{"idEstacion": 99999, "listaInstantes": []}]}
+        result = summarize_observations(
+            payload, target_day=date(2026, 12, 8),
+            acquired_at=datetime(2026, 12, 7, 22, tzinfo=timezone.utc), station_ids=None,
+        )
+        self.assertIn("99999", result["stations"])
+        self.assertEqual(result["returned_station_count"], 1)
+        with self.assertRaises(ValueError):
+            summarize_observations(payload, target_day=date(2026, 12, 8),
+                                   acquired_at=datetime(2026, 12, 7, 22))
+
+
+    def test_all_station_cli_archives_catalog_and_all_returned_stations(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from wildfire_risk import weather_capture as capture
+        payload = {"listHorarios": [{"idEstacion": 99999, "listaInstantes": []}]}
+        def fetch(url, path, **kwargs):
+            value = (payload if 'ultimosHorarios' in url else {} if 'listaEstacions' in url else
+                     {"last_run_availability_time": 0, "last_run_initialisation_time": 0})
+            path.write_text(json.dumps(value))
+            return value, datetime(2026, 12, 7, 22, tzinfo=timezone.utc), {"url": url, "file": path.name}
+        with TemporaryDirectory() as directory:
+            with patch.object(capture, '_fetch_json', side_effect=fetch), patch('sys.argv', [
+                    'capture', '2026-12-08', directory, '--all-stations']):
+                capture.main()
+            manifest = json.loads(next(Path(directory).rglob('manifest.json')).read_text())
+            self.assertEqual(manifest['station_scope'], 'all_in_service')
+            self.assertIn('station-catalog', manifest['sources'])
+            self.assertIn('99999', manifest['sources']['observations']['summary']['stations'])

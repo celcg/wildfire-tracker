@@ -932,3 +932,28 @@ archivados y filtrado de recurrencia en retrospectiva. Sigue faltando
 demostrar la hora de publicación de esos runs, incorporar las
 observaciones de ayer disponibles a medianoche y evaluar en más
 temporadas antes de usar probabilidades en la vista de fechas nuevas.
+
+### Validación de invierno y operación local · 2026-12-07
+
+El corte para el día D es la medianoche de Galicia. El extractor de
+MeteoGalicia valida el hash y la hora de recepción de cada captura de D−1,
+conserva solo lecturas originales válidas y registra la cobertura parcial.
+El archivo disponible contiene una captura usable en dos estaciones, con
+21 de 24 horas por estación. Cuatro capturas fallidas o no utilizables quedan
+registradas. Falta un archivo histórico de observaciones con disponibilidad
+demostrada al corte, así como una asignación de estaciones que cubra Galicia.
+
+La prueba retrospectiva reserva diciembre de 2024 a febrero de 2025
+(90 días, 13.320 pares celda-día y cinco positivos). Average Precision:
+0,000487 estacional, 0,000925 solo pronóstico y 0,001844 pronóstico más
+calendario. El mejor Recall@Top10% de las variantes fue 0,20. El tamaño de
+la muestra positiva y la disponibilidad histórica sin verificar impiden
+validar una probabilidad operativa con observaciones. Los informes locales
+son `expanded-evaluation/winter-holdout.json` y
+`expanded-evaluation/observations-coverage.json`, bajo `ml/artifacts`.
+
+El proceso diario local captura a las 23:55, genera la meteorología del día
+a las 00:01 y actualiza la vista previa de mañana a las 18:30. Los archivos
+generados automáticamente llevan el alcance `weather_only`; la interfaz
+omite la capa de probabilidad. El rediseño y la previsión siguen en la rama
+separada. Producción conserva el mapa satelital con su cadencia de dos horas.

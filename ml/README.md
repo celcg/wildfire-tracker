@@ -184,3 +184,132 @@ month-by-month overlap and the forest comparison. The evaluation uses
 archived forecast values. It cannot verify midnight publication for the
 historical runs or include observations known at issuance. It does not
 publish predictions to the local viewer.
+
+## Previous-day observations and winter gate
+
+Capture before the target day's 00:00 Europe/Madrid cutoff using
+`python -m wildfire_risk.weather_capture YYYY-MM-DD ml/data/weather-pilot/live`.
+Then extract the immutable evidence:
+
+```powershell
+python -m wildfire_risk.observation_features ml/data/weather-pilot/live ml/artifacts/expanded-evaluation/observations-coverage.json
+python -m wildfire_risk.winter_evaluation ml/artifacts/expanded-evaluation/panel.parquet ml/artifacts/expanded-evaluation/winter-holdout.json
+```
+
+The extractor verifies source checksums and acquisition time, rejects late
+captures, and aggregates only original valid station readings. It retains
+valid-hour counts and explicitly marks partial days. Its two station summaries
+are not cell-level Galicia weather. Reading timestamps alone never prove
+historical arrival. The available raw pilot capture covers 21/24 hours at two
+stations for target 2026-11-23; failed later captures remain listed as rejected.
+No historical D-1 observation archive with proven midnight arrival exists in
+this dataset, so an observation-trained probability remains blocked.
+
+The winter comparison fits on June–August 2024, reports September validation,
+and evaluates December 2024–February 2025 without winter fitting or tuning.
+It compares separate seasonal, forecast-only, and forecast-plus-calendar
+baselines. The real winter has 90 matched dates and only five positive
+cell-days. Historical IFS publication timing and retrospective recurrence
+filtering remain limitations. The report is exploratory evidence, not a
+validated winter operational model.
+
+For safe prospective weather publication, append `--weather-only` to the
+existing `wildfire_risk.prospective_demo` command. It ignores the model path,
+never loads a model, omits probabilities, labels `forecast_scope=weather_only`,
+and preserves previously published dates in `prospective-index.json`.
+Publication still requires the existing qualifying IFS run availability check.
+
+### Daily local weather workflow
+
+Run `ops/Invoke-GaliciaDaily.ps1` from the repository with `-Python` and
+`-Boundary` pointing to the ML environment and the pinned Galicia boundary.
+Use `-Mode Preview` for tomorrow, `-Mode Capture` near 23:55 for the next
+midnight cutoff, and `-Mode Publish` just after midnight for the calendar
+day that begins in Galicia. Publish also rebuilds the observation coverage
+report from the captured evidence. An optional `-ExtraPythonPath` accepts
+local dependency directories outside the selected Python environment.
+
+A running `ops/Watch-GaliciaDaily.ps1` process executes the three daily
+slots while the machine is awake. Start it with the same Python and boundary
+arguments as the runner. It must be restarted after a reboot or sign-out.
+The Windows Task Scheduler entries were disabled after an access error. Logs are local under
+`ml/artifacts/daily-logs`. The weather artifacts keep earlier dates and
+require a qualifying dated IFS run. The tasks do not call the satellite
+service, deploy to Cloud Run, or generate a detection probability.
+
+### Network archive and source audit (7 December 2026)
+
+Use the same capture command with `--all-stations` to request every in-service
+station, restricted to the four pilot parameters and the last 30 hours. It also
+archives the station catalogue for later geographic mapping. Each response has
+its own acquisition time, source URL and SHA-256; the manifest records failures
+and exits nonzero rather than manufacturing missing measurements. The original
+two-station mode remains available. The feature extractor additionally rejects
+an HTTP server Date later than the target midnight, when that header is present.
+
+Official [MeteoGalicia live-hourly documentation](https://www.meteogalicia.gal/datosred/infoweb/meteo/docs/rss/JSON_EstacionHorarios_es.pdf)
+supports all stations without an `idEst` filter and parameter filtering. The
+[historical-hourly documentation](https://meteo-estaticos.xunta.gal/datosred/infoweb/meteo/docs/rss/JSON_EstacionHorariosHistoricos_es.pdf)
+offers actual historical observations in requests of at most six stations and
+12 hours. Its documented schema contains reading time and quality flags, not
+first-publication time or revision history. Historical availability by midnight
+therefore remains unverified; downloading these values now cannot resolve that
+limitation. The [Xunta catalogue](https://abertos.xunta.gal/catalogo/medio-abiente/-/dataset/0689/datos-horarios-historicos-estaciones-meteorologicas)
+labels the historical product CC BY-SA 4.0; retain that source/licence information
+if historical values are acquired.
+
+[AEMET's validated climatological data](https://datos.gob.es/ca/blog/los-conjuntos-de-datos-meteorologicos-de-alto-valor)
+are described by the Spanish government open-data portal as normally arriving
+with a four-day validation delay. They do not establish next-midnight D-1
+availability. They were not substituted into the observation model.
+
+The real all-station attempt at 2026-12-07 17:01 UTC timed out on both the
+observation service and station catalogue. Its immutable failure evidence is in
+`ml/data/weather-pilot/live/2026-12-08/20261207T170129527324Z/manifest.json`.
+The earlier December pilot attempt also timed out. No additional station
+coverage or trained probability is claimed. The forecast metadata request did
+succeed and reported the 06 UTC run; the 12 UTC candidate was not yet current.
+
+## Recent weather and forest cover backtest (8 December 2026)
+
+Run after building the archived IFS/VIIRS panel and the MFE land-cover
+intersection:
+
+```powershell
+python -m wildfire_risk.weather_context ml/artifacts/expanded-evaluation/panel.parquet ml/data/historical-demo/forest-galicia/cell-cover.parquet ml/data/galicia-provinces/ES11-region-01m-4326-2024.geojson ml/artifacts/weather-context
+```
+
+Open-Meteo's [ERA5-Seamless archive](https://open-meteo.com/en/docs/historical-weather-api)
+provides the retrospective weather at the 12 pilot sampling points. The code
+matches each H3 cell to the nearest point, aggregates the previous local day
+in Europe/Madrid and sums the seven completed local days before the target.
+A gap leaves the rolling total missing. The rain input represents total
+precipitation including water-equivalent snowfall. Archived IFS curves still
+provide the forecast features for the target day. MFE woodland and shrubland
+fractions enter as separate model features.
+
+The command writes `metrics.json`, `weather-context.parquet`, and the cached
+monthly source responses. Models share the same rows within a scope. They
+are fitted on June–August 2024, checked on September 2024 and evaluated on
+separate winter, spring and summer periods. The main scope covers 143 of 148
+cells with at least 95% mapped land. The forest scope covers 120 cells using
+the pilot 50% woodland-or-shrubland cutoff.
+
+The run matched 49,621 of 51,356 forecast rows. In the 143-cell scope,
+adding previous-day reanalysis raised summer top-decile recall from 19.1%
+to 24.0%. Adding seven-day precipitation reached 26.1%, with lower summer
+average precision (0.0424 versus 0.0466 for forecast and calendar alone).
+The combined model reached 16.8% summer recall. No variant consistently
+improved across splits. The winter holdout has five positive cell-days.
+
+These results measure a retrospective experiment. Reanalysis does not
+establish which station measurements were available by midnight, and the
+winter sample remains too small to validate an operational probability.
+
+The calendar ablation uses the same matched rows and temporal splits.
+With all weather and land-cover variables, removing the day-of-year
+features changed summer average precision from 0.0382 to 0.0581 and
+top-decile recall from 16.8% to 18.5%. Both variants recovered one of the
+five winter positives. The alternative uses the same fitted model across
+the year, with potential seasonal differences conveyed by the weather
+inputs. The seasonal holdouts are evaluation subsets.

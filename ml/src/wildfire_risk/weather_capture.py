@@ -7,6 +7,7 @@ import json
 from math import isfinite
 from pathlib import Path
 from urllib.request import urlopen
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 
@@ -23,6 +24,11 @@ OBSERVATIONS_URL = (
     "https://servizos.meteogalicia.gal/mgrss/observacion/"
     "ultimosHorariosEstacions.action?idEst=10045,10124&numHoras=48"
 )
+STATION_CATALOG_URL = "https://servizos.meteogalicia.gal/mgrss/observacion/listaEstacionsMeteo.action"
+NETWORK_OBSERVATIONS_URL = (
+    "https://servizos.meteogalicia.gal/mgrss/observacion/ultimosHorariosEstacions.action?"
+    + urlencode({"numHoras": 30, "idParam": ",".join(PILOT_PARAMETERS.values())})
+)
 MODEL_METADATA_URL = "https://api.open-meteo.com/data/ecmwf_ifs/static/meta.json"
 
 
@@ -31,7 +37,9 @@ def issuance_utc(day: date) -> datetime:
 
 
 def summarize_observations(payload: dict, *, target_day: date,
-                           acquired_at: datetime) -> dict:
+                           acquired_at: datetime, station_ids=STATIONS) -> dict:
+    if acquired_at.utcoffset() is None:
+        raise ValueError("Acquisition time must include timezone")
     start = issuance_utc(target_day - timedelta(days=1))
     end = issuance_utc(target_day)
     expected = int((end - start).total_seconds() // 3600)
@@ -70,16 +78,18 @@ def summarize_observations(payload: dict, *, target_day: date,
     return {
         "expected_yesterday_hours": expected,
         "captured_by_cutoff": acquired_at <= end,
-        "stations": {str(station): stations.get(str(station)) for station in STATIONS},
+        "returned_station_count": len(stations),
+        "stations": (stations if station_ids is None else
+                     {str(station): stations.get(str(station)) for station in station_ids}),
     }
 
 
-def _fetch_json(url: str, path: Path) -> tuple[dict, datetime, dict]:
+def _fetch_json(url: str, path: Path, *, max_bytes=2_000_000) -> tuple[dict, datetime, dict]:
     with urlopen(url, timeout=20) as response:
-        raw = response.read(2_000_001)
+        raw = response.read(max_bytes + 1)
         acquired = datetime.now(timezone.utc)
         server_date = response.headers.get("Date")
-    if len(raw) > 2_000_000:
+    if len(raw) > max_bytes:
         raise ValueError("Weather sample exceeds size limit")
     payload = json.loads(raw)
     if not isinstance(payload, dict):
@@ -95,6 +105,8 @@ def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("target_day", type=date.fromisoformat)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--all-stations", action="store_true",
+                        help="Archive the current network, four pilot variables and station catalogue")
     args = parser.parse_args()
     issued_at = issuance_utc(args.target_day)
     candidate_run = datetime.combine(
@@ -104,19 +116,26 @@ def main() -> None:
     directory = args.directory / args.target_day.isoformat() / capture_id
     directory.mkdir(parents=True)
     manifest = {"target_day": args.target_day.isoformat(),
-                "issued_at_utc": issued_at.isoformat(), "sources": {}}
+                "issued_at_utc": issued_at.isoformat(),
+                "station_scope": "all_in_service" if args.all_stations else "two_station_pilot",
+                "sources": {}}
     sources = manifest["sources"]
     failed = False
-    for name, url in (("observations", OBSERVATIONS_URL),
-                      ("forecast-metadata", MODEL_METADATA_URL)):
+    urls = [("observations", NETWORK_OBSERVATIONS_URL if args.all_stations else OBSERVATIONS_URL),
+            ("forecast-metadata", MODEL_METADATA_URL)]
+    if args.all_stations:
+        urls.append(("station-catalog", STATION_CATALOG_URL))
+    for name, url in urls:
         try:
-            payload, acquired, details = _fetch_json(url, directory / f"{name}.json")
+            payload, acquired, details = _fetch_json(url, directory / f"{name}.json",
+                                                     max_bytes=20_000_000 if args.all_stations else 2_000_000)
             sources[name] = details
             if name == "observations":
                 details["summary"] = summarize_observations(
-                    payload, target_day=args.target_day, acquired_at=acquired
+                    payload, target_day=args.target_day, acquired_at=acquired,
+                    station_ids=None if args.all_stations else STATIONS,
                 )
-            else:
+            elif name == "forecast-metadata":
                 available = datetime.fromtimestamp(
                     payload["last_run_availability_time"], timezone.utc
                 )
