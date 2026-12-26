@@ -281,3 +281,70 @@ Pendiente de decisión con evidencia: proveedor/años, parámetros forestales,
 regla de creación de centros, mes parcial en recurrencia, cobertura meteorológica
 mínima, empaquetado de P1, región/retención/coste de P2. Las versiones nuevas se
 fijarán tras comprobar compatibilidad; esta revisión no modifica los locks.
+
+## 6. Comprobación local de publicación · 2026-12-07
+
+La vista meteorológica y el modelo de detecciones tienen criterios de
+publicación distintos. La comprobación de la vista meteorológica verifica
+la frontera GISCO fijada por SHA-256, la fecha, la geometría y cobertura
+exactas de la malla H3, el corte horario de la corrida IFS y la ausencia
+de campos de probabilidad en el modo meteorológico. Registra huellas del
+artefacto y la evaluación de invierno. No modifica Google Cloud.
+
+```powershell
+$env:PYTHONPATH = 'ml/src'
+python -m wildfire_risk.release_check ml/artifacts/historical-demo/2026-12-08.geojson $boundary ml/config/sources.toml --day 2026-12-08 --winter-report ml/artifacts/expanded-evaluation/winter-holdout.json
+```
+
+El artefacto del 8 de diciembre pasó con 148 celdas. La evaluación
+de invierno conserva cinco positivos y el modelo con observaciones está
+bloqueado por falta de un histórico que acredite su disponibilidad al corte.
+Un resultado apto para la vista meteorológica no habilita probabilidades ni
+activa infraestructura. El candidato conserva separado el mapa satelital
+existente y reutilizaría su arquitectura privada cuando se apruebe publicar.
+
+La compilación de ensayo con `ops/Build-GaliciaPreview.ps1` exige una fecha
+exacta, ejecuta la comprobación anterior y copia únicamente GeoJSON
+meteorológico, estadísticas agregadas y un manifiesto de verificación.
+La activación optativa usa `VITE_GALICIA_WEATHER_PREVIEW=true`. Los datos se
+sirven desde el mismo origen, con la guarda de probabilidades en la interfaz.
+Se abrió el bundle en Vite Preview y renderizó las 148 celdas y el calendario.
+Antes de un ensayo público aún se debe integrar la rama de rendimiento y
+validar el mapa satelital con el destino real de API y App Check.
+La versión estática muestra solo la fecha incluida en el bundle.
+
+## 7. Previsión meteorológica programada en producción · 2026-12-08
+
+Cloud Scheduler ejecuta `wildfire-galicia-weather` en la zona
+`Europe/Madrid` a las 19:00 y a las 00:00. La ejecución de la tarde busca
+un pronóstico para el día siguiente. La de medianoche intenta cubrir el día
+que comienza si aún no hay archivo. La API ofrece ambas fechas y el panel
+usa mañana si está disponible, con la previsión de hoy como alternativa
+etiquetada. Una pestaña visible consulta la publicación cada 15 minutos.
+
+El job de Cloud Run en `us-east1` valida la corrida IFS y la geometría H3
+antes de escribir el GeoJSON por fecha mediante una precondición de
+creación. La segunda ejecución comprobada reconoció el archivo y no lo
+duplicó. El bucket regional ya existente comparte el límite de operaciones
+y su regla de expiración de dos días. El lector regional sirve
+`/galicia-weather?day=YYYY-MM-DD` por la CDN de Firebase Hosting. La
+respuesta satisfactoria se puede reutilizar en el navegador cinco minutos
+y en la CDN quince minutos. La edición de la portada no se requiere para
+cada nueva previsión.
+
+Para preparar una imagen reproducible, ejecutar
+`ops/New-GaliciaCloudContext.ps1 -Backend <checkout-regional>/backend -Boundary <GISCO> -OutputDirectory <directorio-nuevo>`.
+El backend regional deriva de `feature/request-performance-ai-search` y
+debe incluir el lector `backend/galicia_weather.py`. El contenedor arranca
+con Uvicorn para el servicio, y con
+`python -m wildfire_risk.publish_weather` para el job. La cuenta existente
+del publicador escribe en el bucket y la cuenta de Scheduler puede
+invocar ese job. El primer GeoJSON público para el 9 de diciembre se
+verificó en el navegador con 148 celdas y la corrida IFS del 8 de diciembre
+a las 12:00 UTC. El modelo de detecciones conserva su criterio de
+validación separado.
+
+Para revertir la publicación, pausar el job de Scheduler, revertir la
+última release de Firebase y devolver el tráfico del servicio
+`wildfire-map-api` en `us-east1` a la revisión anterior verificada
+`wildfire-map-api-00001-bgt`.
