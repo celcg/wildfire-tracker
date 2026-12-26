@@ -25,6 +25,7 @@ from fire_data import (
     summarize_fires,
 )
 from incident_data import derive_incidents
+from galicia_weather import galicia_weather
 from historical_ingest import IngestionResult, ingest_fire_history
 from logging_config import (
     REQUEST_ID_HEADER,
@@ -288,6 +289,9 @@ def create_app() -> FastAPI:
 
     # Explicit registration keeps route functions directly unit-testable.
     application.add_api_route("/", home, methods=["GET"])
+    if MAP_SNAPSHOT_ONLY and MAP_SNAPSHOT_BUCKET:
+        application.add_api_route("/galicia-weather", galicia_weather, methods=["GET"],
+                                  include_in_schema=False)
     application.add_api_route(
         "/fires",
         fires,

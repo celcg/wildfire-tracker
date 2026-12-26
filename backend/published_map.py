@@ -8,7 +8,7 @@ import re
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable
@@ -33,6 +33,7 @@ from published_fires import _atomic_write, _utc
 
 MAP_DAYS = (1, 3, 5)
 MAP_LAYERS = ("detections", "clusters")
+GALICIA_WEATHER_MAX_BYTES = 256_000
 MAP_MAX_BYTES = 8 * 1024 * 1024
 MAP_PUBLICATION_INTERVAL_HOURS = 2
 MAP_FRESH_FOR = timedelta(minutes=150)
@@ -93,6 +94,15 @@ class MapSnapshotStore:
 
     def _write(self, path: Path, content: bytes) -> None:
         _atomic_write(path, content)
+
+    def read_galicia_weather(self, day: date) -> bytes:
+        return self._read(self.directory / "galicia-weather" / f"{day.isoformat()}.geojson",
+                          GALICIA_WEATHER_MAX_BYTES)
+
+    def publish_galicia_weather(self, day: date, content: bytes) -> None:
+        if len(content) > GALICIA_WEATHER_MAX_BYTES:
+            raise ValueError("Galicia forecast exceeds the configured limit")
+        self._write(self.directory / "galicia-weather" / f"{day.isoformat()}.geojson", content)
 
     def _pointer_generation(self) -> int | None:
         return None  # The local pilot has one writer.
