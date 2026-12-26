@@ -94,7 +94,7 @@ const FireMarkers = memo(function FireMarkers({
             </div>
             <div>
               <dt>FRP (MW)</dt>
-              <dd>{t(formatFrp(fire.frp))}</dd>
+              <dd>{t(formatFrp(fire.frp, getLocale()))}</dd>
             </div>
           </dl>
         </Popup>
@@ -151,11 +151,11 @@ const IncidentAreas = memo(function IncidentAreas({
               </div>
               <div>
                 <dt>{t("Total FRP")}</dt>
-                <dd>{t(formatFrp(incident.total_frp_mw))}</dd>
+                <dd>{t(formatFrp(incident.total_frp_mw, getLocale()))}</dd>
               </div>
               <div>
                 <dt>{t("Peak FRP")}</dt>
-                <dd>{t(formatFrp(incident.maximum_frp_mw))}</dd>
+                <dd>{t(formatFrp(incident.maximum_frp_mw, getLocale()))}</dd>
               </div>
               <div>
                 <dt>{t("First observed")}</dt>
@@ -167,7 +167,7 @@ const IncidentAreas = memo(function IncidentAreas({
               </div>
               <div>
                 <dt>{t("Observed span")}</dt>
-                <dd>{t(formatDuration(incident.duration_hours))}</dd>
+                <dd>{t(formatDuration(incident.duration_hours, getLocale()))}</dd>
               </div>
               <div>
                 <dt>{t("Trend")}</dt>

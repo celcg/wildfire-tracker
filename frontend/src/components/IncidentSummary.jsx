@@ -1,4 +1,4 @@
-import { t, useLanguage } from "../services/i18n";
+import { getLocale, t, useLanguage } from "../services/i18n";
 import { formatFrp } from "../domain/firePresentation";
 
 export function IncidentSummary({ collection }) {
@@ -33,7 +33,7 @@ export function IncidentSummary({ collection }) {
         </div>
         <div>
           <dt>{t("Highest aggregate FRP")}</dt>
-          <dd>{strongest ? t(formatFrp(strongest.total_frp_mw)) : "—"}</dd>
+          <dd>{strongest ? t(formatFrp(strongest.total_frp_mw, getLocale())) : "—"}</dd>
         </div>
         <div>
           <dt>{t("Active for 6+ hours")}</dt>
