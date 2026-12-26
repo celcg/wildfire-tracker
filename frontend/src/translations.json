@@ -434,6 +434,36 @@
     "es": "La previsión de mañana todavía no está disponible",
     "gl": "A previsión de mañá aínda non está dispoñible"
   },
+  "Última previsión disponible": {
+    "en": "Latest available forecast",
+    "es": "Última previsión disponible",
+    "gl": "Última previsión dispoñible"
+  },
+  "No se pudo cargar la previsión": {
+    "en": "The forecast could not be loaded",
+    "es": "No se pudo cargar la previsión",
+    "gl": "Non se puido cargar a previsión"
+  },
+  "No se pudo actualizar la previsión. Se mantiene la última cargada.": {
+    "en": "The forecast could not be updated. Showing the last one loaded.",
+    "es": "No se pudo actualizar la previsión. Se mantiene la última cargada.",
+    "gl": "Non se puido actualizar a previsión. Mantense a última cargada."
+  },
+  "humedad mín.": {
+    "en": "min. humidity",
+    "es": "humedad mín.",
+    "gl": "humidade mín."
+  },
+  "lluvia": {
+    "en": "rain",
+    "es": "lluvia",
+    "gl": "chuvia"
+  },
+  "viento máx.": {
+    "en": "max. wind",
+    "es": "viento máx.",
+    "gl": "vento máx."
+  },
   "Cargando la previsión…": {
     "en": "Loading forecast…",
     "es": "Cargando la previsión…",
