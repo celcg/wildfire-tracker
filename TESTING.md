@@ -118,7 +118,7 @@ interaction or keyboard flow. Run only the
 affected application's full suite for an application-specific critical change;
 run both for cross-application work, milestones, and releases. A production
 frontend release also runs `npm run build:production` with the approved public
-configuration.
+configuration and the Galicia variables described in `DEPLOYMENT.md`.
 
 For a pull request requiring Level 4, add the `full-validation` label or start
 `.github/workflows/full-validation.yml` manually. The hosted workflow runs both

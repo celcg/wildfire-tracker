@@ -67,8 +67,9 @@ the browser keyboard checks. See the root `TESTING.md` for selection rules.
 
 ## Production Build And Hosting
 
-Run `npm run build:production` to validate the API and Firebase/App Check values
-before generating `dist/`. Firebase Hosting serves that directory and rewrites
+Run `npm run build:production` to validate the API, Firebase/App Check, and Galicia
+configuration before generating `dist/`. `DEPLOYMENT.md` lists the required
+variables and the release procedure. Firebase Hosting serves that directory and rewrites
 application routes to `index.html` according to `firebase.json`. `npm run build`
 remains available for local and CI compilation without production credentials.
 

@@ -7,7 +7,20 @@ import test, { after, before } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readGaliciaActivity } from "./galiciaActivity.js";
 
-const ACTIVITY = '{"periods":[{"id":"all"}],"days":{"2024-07-11":{}}}\n';
+// Same shape as the file written by ml/src/wildfire_risk/galicia_activity.py.
+const DAY = {
+  start: "2024-07-11", end: "2024-07-11", detections: 0, clusters: 0,
+  detections_per_day: 0, mean_span_hours: null, clusters_with_span: 0,
+  provinces: [{ name: "Lugo", detections: 0 }, { name: "Sin asignar", detections: 0 }],
+};
+const PERIOD = {
+  ...DAY, id: "all", end: "2024-07-12", detections: 3, clusters: 1,
+  detections_per_day: 1.5, mean_span_hours: 8.92, clusters_with_span: 1,
+  daily: [{ date: "2024-07-11", detections: 0 }, { date: "2024-07-12", detections: 3 }],
+  provinces: [{ name: "Lugo", detections: 3 }, { name: "Sin asignar", detections: 0 }],
+};
+const DAYS = { "2024-07-11": DAY };
+const ACTIVITY = JSON.stringify({ periods: [PERIOD], days: DAYS }) + "\n";
 let directory;
 let activityFile;
 
@@ -73,6 +86,9 @@ test("the Galicia flag must be exactly true", () => Promise.all(
 test("validation fails without a usable activity file", () => Promise.all([
   assertRejected({ GALICIA_ACTIVITY_FILE: undefined }, /GALICIA_ACTIVITY_FILE must be/),
   assertRejected({ GALICIA_ACTIVITY_FILE: join(directory, "missing.json") }, /not an existing file/),
+  assertRejected({
+    GALICIA_ACTIVITY_FILE: writeActivity("malformed.json", '{"periods":[1],"days":[1]}'),
+  }, /malformed/),
 ]));
 
 test("the activity file must match the page contract", () => {
@@ -80,13 +96,28 @@ test("the activity file must match the page contract", () => {
   assert.throws(() => read(directory), /not an existing file/);
   for (const [content, message] of [
     ["{", /not valid JSON/],
-    ["null", /non-empty/],
-    ['{"periods":[],"days":{"2024-07-11":{}}}', /non-empty/],
-    ['{"periods":[{"id":"all"}],"days":{}}', /non-empty/],
+    ["null", /"periods" must be/],
     [ACTIVITY.padEnd(2_000_001), /exceeds 2000000 bytes/],
   ]) {
     assert.throws(() => read(writeActivity("invalid.json", content)), message);
   }
+  const malformed = (periods, days, message) => assert.throws(
+    () => read(writeActivity("invalid.json", JSON.stringify({ periods, days }))), message);
+  malformed([1], [1], /"periods" must be/);
+  malformed({ a: 1 }, { a: 1 }, /"periods" must be/);
+  malformed([], DAYS, /"periods" must be/);
+  for (const change of [
+    { start: "2024-02-30" }, { end: "12/07/2024" }, { end: "2024-07-10" },
+    { detections: "3" }, { clusters: null }, { detections_per_day: undefined },
+    { clusters_with_span: -1 }, { mean_span_hours: "8" },
+    { provinces: undefined }, { provinces: [] }, { provinces: [null] }, { provinces: [{ name: "Lugo" }] },
+  ]) {
+    malformed([{ ...PERIOD, ...change }], DAYS, /"periods" must be/);
+  }
+  malformed([PERIOD], [DAY], /"days" must be/);
+  malformed([PERIOD], {}, /"days" is empty/);
+  malformed([PERIOD], { a: DAY }, /invalid entry: a/);
+  malformed([PERIOD], { ...DAYS, "2024-07-12": 1 }, /invalid entry: 2024-07-12/);
   assert.equal(read(writeActivity("limit.json", ACTIVITY.padEnd(2_000_000))).length, 2_000_000);
 });
 
