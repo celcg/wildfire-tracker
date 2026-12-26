@@ -90,25 +90,31 @@ export function formatCoordinates(latitude, longitude) {
   return `${parsedLatitude.toFixed(4)}, ${parsedLongitude.toFixed(4)}`;
 }
 
-function formatUtc(value, locale = "en-GB", showTime = true) {
-  if (!value) return "Unknown";
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return "Unknown";
-  // Some browser builds fall back to Spanish for Galician date formatting.
+/** The UTC day in long form. Some browsers fall back to Spanish for Galician. */
+export function formatLongDate(date, locale) {
   if (locale === "gl-ES") {
     const months = [
       "xaneiro", "febreiro", "marzo", "abril", "maio", "xuño",
       "xullo", "agosto", "setembro", "outubro", "novembro", "decembro",
     ];
-    const day = `${date.getUTCDate()} de ${months[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
-    return showTime ? `${day}, ${date.toISOString().slice(11, 16)} UTC` : day;
+    return `${date.getUTCDate()} de ${months[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
   }
-  const text = new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(date);
+}
+
+function formatUtc(value, locale = "en-GB", showTime = true) {
+  if (!value) return "Unknown";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Unknown";
+  if (!showTime) return formatLongDate(date, locale);
+  if (locale === "gl-ES") {
+    return `${formatLongDate(date, locale)}, ${date.toISOString().slice(11, 16)} UTC`;
+  }
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "long",
-    timeStyle: showTime ? "short" : undefined,
+    timeStyle: "short",
     timeZone: "UTC",
-  }).format(date);
-  return showTime ? text + " UTC" : text;
+  }).format(date) + " UTC";
 }
 
 export function formatObservedAt(value, locale) {

@@ -3,7 +3,9 @@ import { LanguageSelector } from "./LanguageSelector";
 import { getLocale, t, useLanguage } from "../services/i18n";
 import { useEffect, useState } from "react";
 import { GeoJSON, MapContainer, TileLayer, useMap } from "react-leaflet";
+import { formatLongDate } from "../domain/firePresentation";
 import { GaliciaActivity } from "./GaliciaActivity";
+import { MapControls } from "./MapControls";
 import "leaflet/dist/leaflet.css";
 import "./RiskDemo.css";
 
@@ -43,15 +45,17 @@ async function readJson(path, signal) {
 
 async function readPublishedForecast(signal) {
   let failed = false;
+  let tomorrowFailed = false;
   for (const offset of [1, 0]) {
     const target = dateInGalicia(offset);
     for (const path of ["/galicia-weather?day=" + target, "/galicia-data/" + target + ".geojson"]) {
       const data = await readJson(path, signal).catch(() => false);
       if (signal.aborted) return {};
       if (data?.target_date === target && data.mode === PROSPECTIVE &&
-          data.forecast_scope === "weather_only" && data.features?.length) return { data, failed };
+          data.forecast_scope === "weather_only" && data.features?.length) return { data, failed, tomorrowFailed };
       if (data !== null) failed = true;
     }
+    if (offset) tomorrowFailed = failed;
   }
   return { data: null, failed };
 }
@@ -64,6 +68,44 @@ async function readLocalForecast(signal) {
 
 // ISO dates sort as text; the run time separates two forecasts for the same day.
 const forecastVersion = (forecast) => forecast.target_date + (forecast.forecast_run_utc ?? "");
+
+function moveInsideMap(tooltip) {
+  const element = tooltip.getElement();
+  element.style.translate = "";
+  const map = element.closest(".leaflet-container");
+  const box = element.getBoundingClientRect();
+  const frame = map.getBoundingClientRect();
+  const zoom = map.querySelector(".leaflet-control-zoom").getBoundingClientRect();
+  const bottom = map.querySelector(".leaflet-control-attribution").getBoundingClientRect().top;
+  const top = Math.max(frame.top, Math.min(box.top, bottom - box.height));
+  let left = Math.max(frame.left, Math.min(box.left, frame.right - box.width));
+  if (top < zoom.bottom && left < zoom.right) left = zoom.right;
+  const moved = left !== box.left || top !== box.top;
+  if (moved) element.style.translate = `${left - box.left}px ${top - box.top}px`;
+  element.classList.toggle("is-moved", moved);
+}
+
+/** Leaflet does not keep a tooltip inside the map, which cuts it on small screens. */
+function KeepTooltipVisible() {
+  const map = useMap();
+  useEffect(() => {
+    let current;
+    const onOpen = ({ tooltip }) => {
+      // After a drag Leaflet can leave the tooltips of other cells open.
+      if (current !== tooltip) current?.close();
+      current = tooltip;
+      moveInsideMap(current);
+    };
+    const onMove = () => { if (current?.isOpen()) moveInsideMap(current); };
+    map.on("tooltipopen", onOpen);
+    map.on("moveend", onMove);
+    return () => {
+      map.off("tooltipopen", onOpen);
+      map.off("moveend", onMove);
+    };
+  }, [map]);
+  return null;
+}
 
 function FitGalicia() {
   const map = useMap();
@@ -79,39 +121,59 @@ export function RiskDemo({ onNavigate }) {
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 3 });
   const formatProbability = (value) => value > 0 && value < 0.00001 ? "< " + percent.format(0.00001) : percent.format(value);
   const temperature = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const displayDate = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Madrid" });
   const [, setToday] = useState(() => dateInGalicia(0));
   const [view, setView] = useState("temperature");
   const [forecast, setForecast] = useState(null);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [problem, setProblem] = useState(null);
   const [activity, setActivity] = useState(null);
 
   useEffect(() => {
-    const request = new AbortController();
+    const page = new AbortController();
     let shown = null;
+    let request = null;
+    let requestedAt;
+    let requestedOn;
     const refresh = async () => {
-      const { data, failed } = await (GALICIA_WEATHER_PREVIEW ? readPublishedForecast : readLocalForecast)(request.signal);
-      if (request.signal.aborted) return;
+      // A newer refresh cancels the older one, so a late answer changes nothing.
+      request?.abort();
+      const current = request = new AbortController();
+      requestedAt = Date.now();
+      requestedOn = dateInGalicia(0);
+      const { data, failed, tomorrowFailed } =
+        await (GALICIA_WEATHER_PREVIEW ? readPublishedForecast : readLocalForecast)(current.signal);
+      if (current.signal.aborted) return;
+      request = null;
       const replace = data && (!shown || forecastVersion(data) >= forecastVersion(shown));
       if (replace) shown = data;
       setForecast(shown ?? false);
-      setLoadFailed(!replace && failed);
+      if (replace) setProblem(tomorrowFailed ? "No se pudo cargar la previsión de mañana" : null);
+      else if (!failed) setProblem(null);
+      else setProblem(shown ? "No se pudo actualizar la previsión. Se mantiene la última cargada." : "No se pudo cargar la previsión");
     };
+    const update = (returning) => {
+      const today = dateInGalicia(0);
+      setToday(today);
+      if (!GALICIA_WEATHER_PREVIEW || document.hidden) return;
+      const due = today !== requestedOn || Date.now() - requestedAt >= 900_000;
+      if (due || (returning && !request)) void refresh();
+    };
+    const onReturn = () => update(true);
     void refresh();
-    const timer = GALICIA_WEATHER_PREVIEW
-      ? window.setInterval(() => { if (!document.hidden) void refresh(); }, 900_000)
-      : undefined;
-    // Re-render when the date changes so the heading stays right across midnight.
-    const clock = window.setInterval(() => setToday(dateInGalicia(0)), 60_000);
+    // Comparing the date every second stays right across DST changes and after sleep.
+    const clock = window.setInterval(() => update(false), 1000);
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("pageshow", onReturn);
     const activityPath = GALICIA_WEATHER_PREVIEW
       ? "/galicia-data/activity.json" : "/api/risk-demo/activity";
-    readJson(activityPath, request.signal)
-      .then((data) => { if (!request.signal.aborted) setActivity(data ?? false); })
-      .catch(() => { if (!request.signal.aborted) setActivity(false); });
+    readJson(activityPath, page.signal)
+      .then((data) => { if (!page.signal.aborted) setActivity(data ?? false); })
+      .catch(() => { if (!page.signal.aborted) setActivity(false); });
     return () => {
-      request.abort();
-      window.clearInterval(timer);
+      page.abort();
+      request?.abort();
       window.clearInterval(clock);
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("pageshow", onReturn);
     };
   }, []);
 
@@ -129,9 +191,9 @@ export function RiskDemo({ onNavigate }) {
     ? Math.max(...forecast.features.map(({ properties }) => properties.probability)) : null;
   const mapStatus = forecast
     ? forecast.features.length + t(" zonas del mapa (cuadrícula H3)") +
-      (loadFailed ? ". " + t("No se pudo actualizar la previsión. Se mantiene la última cargada.") : "")
+      (problem ? ". " + t(problem) : "")
     : forecast === null ? t("Cargando la previsión…")
-      : loadFailed ? t("No se pudo cargar la previsión") : t("La previsión de mañana todavía no está disponible");
+      : t(problem ?? "La previsión de mañana todavía no está disponible");
 
   return (
     <main className="risk-demo" lang={language}>
@@ -152,21 +214,23 @@ export function RiskDemo({ onNavigate }) {
         {activity?.periods?.length && activity.days ? <GaliciaActivity overall={activity.periods[0]} days={activity.days} /> :
           <section className="galicia-activity" aria-labelledby="activity-title">
             <h2 id="activity-title">{t("Actividad observada")}</h2>
-            <p role="status">{activity === null ? t("Cargando el histórico…") : t("Histórico de actividad no disponible en esta instalación local")}</p>
+            <p role="status">{activity === null ? t("Cargando el histórico…") : t("Histórico de actividad no disponible")}</p>
           </section>}
 
         <section className="galicia-outlook" aria-labelledby="forecast-title">
           <header className="galicia-section-head">
             <div>
               <h2 id="forecast-title">{t(forecastTitle)}</h2>
-              <p><time dateTime={day}>{displayDate.format(new Date(day + "T12:00:00Z"))}</time></p>
+              <p><time dateTime={day}>{formatLongDate(new Date(day + "T00:00:00Z"), locale)}</time></p>
             </div>
           </header>
           <div className="galicia-forecast">
             <div className="galicia-map-panel">
-              <MapContainer bounds={bounds} zoomSnap={0.25} className="risk-demo__map"
+              <MapContainer bounds={bounds} zoomControl={false} zoomSnap={0.25} className="risk-demo__map"
                 aria-label={t(layer.heading) + t(" por celda en Galicia")}>
                 <FitGalicia />
+                <MapControls />
+                <KeepTooltipVisible />
                 <TileLayer
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -177,10 +241,12 @@ export function RiskDemo({ onNavigate }) {
                   return { color: "#fcf7ed", weight: 0.9, fillOpacity: 0.82, fillColor: layer.colors[band] };
                 }} onEachFeature={({ properties }, cell) => {
                   cell.bindTooltip(weather
-                    ? temperature.format(properties.temperature_max) + " °C · " + t("humedad mín.") + " " +
-                      temperature.format(properties.humidity_min) + " % · " + t("lluvia") + " " +
-                      temperature.format(properties.rain_sum) + " mm · " + t("viento máx.") + " " +
-                      temperature.format(properties.wind_max) + " m/s"
+                    ? [
+                        temperature.format(properties.temperature_max) + " °C",
+                        t("humedad mín.") + " " + temperature.format(properties.humidity_min) + " %",
+                        t("lluvia") + " " + temperature.format(properties.rain_sum) + " mm",
+                        t("viento máx.") + " " + temperature.format(properties.wind_max) + " m/s",
+                      ].join("<br>")
                     : formatProbability(properties.probability));
                 }} />}
               </MapContainer>

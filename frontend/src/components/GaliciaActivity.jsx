@@ -1,15 +1,31 @@
 import { getLocale, t, useLanguage } from "../services/i18n";
 import { useState } from "react";
+import { formatLongDate } from "../domain/firePresentation";
 
 const utcDate = (day) => new Date(day + "T00:00:00Z");
+
+// Some browsers lack Galician data and would write these two in Spanish.
+function formatRange(start, end, locale) {
+  if (locale !== "gl-ES") {
+    return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).formatRange(start, end);
+  }
+  const from = formatLongDate(start, locale);
+  const to = formatLongDate(end, locale);
+  if (from === to) return to;
+  const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
+  return (sameYear ? from.replace(/ de \d+$/, "") : from) + " – " + to;
+}
+
+function formatList(names, locale) {
+  if (locale !== "gl-ES") return new Intl.ListFormat(locale).format(names);
+  return [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" e ");
+}
 
 export function GaliciaActivity({ overall, days }) {
   useLanguage();
   const locale = getLocale();
   const count = new Intl.NumberFormat(locale);
   const average = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
-  const list = new Intl.ListFormat(locale);
   const [day, setDay] = useState("");
   const period = day ? days[day] : overall;
   const ranked = [...(period?.provinces ?? [])].sort((a, b) => b.detections - a.detections);
@@ -22,8 +38,8 @@ export function GaliciaActivity({ overall, days }) {
       <header className="galicia-section-head">
         <div>
           <h2 id="activity-title">{t("Actividad observada")}</h2>
-          <p>VIIRS S-NPP · {day ? t("Consulta por fecha") :
-            dateFormat.formatRange(utcDate(overall.start), utcDate(overall.end))}</p>
+          <p>VIIRS S-NPP · {day ? t("Consulta por fecha") + " · " + formatLongDate(utcDate(day), locale) :
+            formatRange(utcDate(overall.start), utcDate(overall.end), locale)}</p>
         </div>
         <form className="galicia-calendar" onSubmit={(event) => {
           event.preventDefault();
@@ -44,13 +60,14 @@ export function GaliciaActivity({ overall, days }) {
           <div>
             <dt>{t("Lapso medio observado")}</dt>
             <dd>{period.mean_span_hours == null ? t("Sin datos") : average.format(period.mean_span_hours) + " h"}</dd>
-            <small>{count.format(period.clusters_with_span)} {t("focos vistos en más de un instante")}</small>
+            <small>{count.format(period.clusters_with_span)} {period.clusters_with_span === 1
+              ? t("foco visto en más de un instante") : t("focos vistos en más de un instante")}</small>
           </div>
         </dl>
 
         <div>
           <h3>{t("Detecciones por provincia")}</h3>
-          <p>{leading.length ? t("Mayor recuento: ") + list.format(leading.map(({ name }) => name)) : t("Sin detecciones asignadas")}</p>
+          <p>{leading.length ? t("Mayor recuento: ") + formatList(leading.map(({ name }) => name), locale) : t("Sin detecciones asignadas")}</p>
           <ul className="galicia-ranking">
             {ranked.filter(({ name, detections }) => name !== "Sin asignar" || detections > 0).map(({ name, detections }) => (
               <li key={name}>

@@ -409,10 +409,10 @@
     "es": "Cargando el histórico…",
     "gl": "Cargando o histórico…"
   },
-  "Histórico de actividad no disponible en esta instalación local": {
-    "en": "Activity history is unavailable in this local installation",
-    "es": "Histórico de actividad no disponible en esta instalación local",
-    "gl": "Histórico de actividade non dispoñible nesta instalación local"
+  "Histórico de actividad no disponible": {
+    "en": "Activity history is unavailable",
+    "es": "Histórico de actividad no disponible",
+    "gl": "Histórico de actividade non dispoñible"
   },
   "La previsión de mañana todavía no está disponible": {
     "en": "Tomorrow’s forecast is not available yet",
@@ -428,6 +428,11 @@
     "en": "The forecast could not be loaded",
     "es": "No se pudo cargar la previsión",
     "gl": "Non se puido cargar a previsión"
+  },
+  "No se pudo cargar la previsión de mañana": {
+    "en": "Tomorrow’s forecast could not be loaded",
+    "es": "No se pudo cargar la previsión de mañana",
+    "gl": "Non se puido cargar a previsión de mañá"
   },
   "No se pudo actualizar la previsión. Se mantiene la última cargada.": {
     "en": "The forecast could not be updated. Showing the last one loaded.",
@@ -573,6 +578,11 @@
     "en": "No data",
     "es": "Sin datos",
     "gl": "Sen datos"
+  },
+  "foco visto en más de un instante": {
+    "es": "foco visto en más de un instante",
+    "gl": "foco visto en máis dun instante",
+    "en": "cluster observed more than once"
   },
   "focos vistos en más de un instante": {
     "es": "focos vistos en más de un instante",
