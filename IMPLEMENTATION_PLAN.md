@@ -78,44 +78,22 @@ choose persistent storage (Cloud Run's filesystem is ephemeral), a periodic
 trigger, reader integration, retention and monitoring; validate with the user
 and follow the direct deployment authorization gate.
 
-**Active in the isolated prediction branch: Galicia historical backtest.**
+**Active in the prediction branch: Galicia fire risk levels.**
 
-The AI search prototype is archived. The application has no search UI, API route,
-Vertex client dependency, or AI runtime configuration.
-See [GALICIA_RISK_PLAN.md](GALICIA_RISK_PLAN.md) for the experiment contract,
-data pipeline, evaluation, integration, acceptance criteria, and later daily
-operation. Data foundations are implemented; the new forecast contract,
-official-event audit, recurring thermal sources, and forest context remain open
-in [FORECAST_VALIDATION_SUBPLAN.md](FORECAST_VALIDATION_SUBPLAN.md), milestones F0–F8.
-Sections 7–8 now define executable architecture and phases A–G: source
-feasibility, reproducible sample, audit/territory, dataset, evaluation, local
-demo and authorized operation. Next deliverable: source availability audit and
-candidate temporal split. The label filter and fixed-centre candidate generator
-are implemented. A June–September 2024 Galicia pilot found one recurrent site
-under both radii. Automatic recurrence filtering removed 26 detections from
-the retrospective pilot. Radius selection, forecast features and backtest remain
-open. See [FORECAST_VALIDATION_SUBPLAN.md](FORECAST_VALIDATION_SUBPLAN.md#cambio-de-política--2026-11-22).
-Concrete technology and local/cloud execution are specified in
-[RISK_TECHNOLOGY_AND_DEPLOYMENT_PLAN.md](RISK_TECHNOLOGY_AND_DEPLOYMENT_PLAN.md):
-L1–L4 local delivery, P1 historical publication and P2/P3 daily operation.
-The user confirmed reusing Google Cloud; costs and direct deployment approval
-remain required. Existing backend Buildpacks and frontend Hosting are preserved.
+The Galicia view will show a risk level for today and tomorrow in each of the
+148 H3 cells, and explain its causes. The level comes from the Fire Weather Index
+with fixed EFFIS thresholds; forest and shrub cover may move it by one step.
+No probabilities are published. See [GALICIA_RISK_PLAN.md](GALICIA_RISK_PLAN.md)
+for decisions, phases R1-R7 and acceptance criteria. Next: R1, hourly weather for
+148 points within the free Open-Meteo quota.
 
-Confirmed scope: portfolio with rigorous historical evaluation first, any
-accepted non-industrial S-NPP detection per Galicia H3 cell/day (including continuing activity),
-flexible timeline, and free services preferred. On 2026-10-10 the user prioritized
-forecasts even with fewer years: emit at 00:00 Europe/Madrid for the day starting,
-using yesterday's observations and that day's forecast. Existing 2018–2025 splits
-must be reconsidered after source verification. Evaluate EGIF, EFFIS, PRTR,
-MFE25, MeteoGalicia and Open-Meteo before fixing providers. The user confirmed
-15 distinct detection days within a rolling 30-day window and sporadic activity
-in four consecutive months as separate audit hypotheses. Compare 500/1,000 m
-site radii measured from fixed centers and select one; compare all Galicia with
-forest features against cells with sufficient forest/shrubland coverage and
-select one using validation, not test. Both scopes predict any accepted detection
-remaining after corroborated industrial detections are excluded; the forest coverage threshold remains to be agreed after audit.
-Clarify remaining grouping details before implementation; repeated
-detections alone do not establish an industrial classification.
+The detection-probability experiment is
+[archived](docs/archive/viirs-probability/README.md). Its grid, forest cover and
+detection history are reused. Deployment still requires direct user approval.
+
+The AI search prototype is also archived and will not be published. The
+application has no search UI, API route, Vertex client or AI runtime
+configuration.
 
 **Resume after the priority feature: Milestone 1.3, add filtering and sorting.**
 
@@ -154,7 +132,7 @@ decision updates both the implementation and this plan.
 - Raw installation IDs, IP addresses, coordinates, payloads, secrets, and
   upstream exception messages or URLs must not enter logs.
 - Tests must not consume NASA quota or write to Firestore or BigQuery.
-- No work on the Galicia VIIRS experiment may deploy, activate schedulers,
+- No work on the Galicia fire risk view may deploy, activate schedulers,
   change cloud configuration, or write to managed cloud storage without direct,
   action-specific user authorization after the result is prepared for review.
 - Historical ingestion continues to require fresh one-day data, authenticated
@@ -168,7 +146,7 @@ decision updates both the implementation and this plan.
 
 | Milestone | Outcome | Status |
 | --- | --- | --- |
-| P. Galicia VIIRS experiment | Reproducible historical risk demo; daily forecasts later | Prioritized; implementation not started |
+| P. Galicia fire risk | Explained FWI risk levels for today and tomorrow | Prioritized; planned, implementation not started |
 | 0. Stable baseline | Green, reproducible, automated validation | Completed locally |
 | 1. Core map experience | Accessible, filterable, resilient live-data UI | Not started |
 | 2. Historical intelligence | Useful trends without coupling the live map to BigQuery | Not started |
@@ -948,6 +926,7 @@ research justifies them.
 | 2026-10-28 | Keep the map-first workspace but restore the original warm-black, orange-gradient, and thermal-flame identity after visual review. | The initial mineral shell lost the project's recognizable character; compact controls and factual cartography remain, without restoring the oversized hero, grid, or radar. |
 
 | 2026-11-21 | Exclude corroborated industrial detections before Galicia model training. | Recurrent heat alone cannot establish attribution; retain raw labels for audit, use time-bounded evidence, and preserve other detections in a mixed cell. |
+| 2026-12-26 | Replace the Galicia detection-probability goal with FWI risk levels, adjusted by at most one step for vegetation. | Fire probability cannot be known reliably with the available data: the winter test had five positives. Risk conditions can be calculated, explained and checked against reference values. |
 
 ## Plan Change Log
 
@@ -1011,3 +990,4 @@ final selection. See D1–D4 and F3/F4/F6 in FORECAST_VALIDATION_SUBPLAN.md.
 | 2026-12-08 | Se publicó el rediseño de fondo claro en la portada y en Galicia, con un acceso naranja a Galicia y el selector de idioma. Firebase Hosting revalida el HTML de ambas rutas para servir las nuevas compilaciones al recargar. |
 | 2026-12-08 | Se evaluó en local el aporte de la meteorología del día anterior, la precipitación acumulada de siete días y la cobertura MFE. La comparación emparejó 49.621 filas en 143 celdas y mantuvo un ámbito forestal de 120 celdas. La mejora de recuperación en verano no se sostuvo con todas las variables ni en invierno. Sigue pendiente validar la disponibilidad de observaciones al corte y reunir más casos positivos de invierno. |
 | 2026-12-08 | Se habilitó la actualización pública de la previsión meteorológica de Galicia mediante Cloud Scheduler, Cloud Run y el bucket privado regional existente. Se comprobó una publicación completa de 148 celdas, una invocación por Scheduler sin escritura duplicada y la carga desde la web pública. La probabilidad de detección sigue pendiente de validación. |
+| 2026-12-26 | Rewrote the Galicia plan around risk levels (R1-R7), archived the probability experiment with its documentation and recorded that AI search will not be published. |

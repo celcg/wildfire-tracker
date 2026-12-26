@@ -1,5 +1,9 @@
 # Riesgo Galicia: tecnologías, ejecución local y despliegue futuro
 
+> **Objetivo sustituido el 2026-12-26.** Ya no se estiman probabilidades. El plan vigente
+> es [GALICIA_RISK_PLAN.md](GALICIA_RISK_PLAN.md). Este documento se conserva como registro del
+> [experimento archivado](docs/archive/viirs-probability/README.md).
+
 Fecha: 2026-10-10. Rama: `feature/galicia-viirs-risk`.
 Estado: diseño; no instala dependencias, crea recursos ni modifica configuración.
 Complementa [FORECAST_VALIDATION_SUBPLAN.md](FORECAST_VALIDATION_SUBPLAN.md),

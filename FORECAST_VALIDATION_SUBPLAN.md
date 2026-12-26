@@ -1,5 +1,9 @@
 # Subplan: predicción diaria, contraste y contexto forestal
 
+> **Objetivo sustituido el 2026-12-26.** Ya no se estiman probabilidades. El plan vigente
+> es [GALICIA_RISK_PLAN.md](GALICIA_RISK_PLAN.md). Este documento se conserva como registro del
+> [experimento archivado](docs/archive/viirs-probability/README.md).
+
 Actualizado: 2026-11-21.
 Estado: filtro de etiquetas y generación de candidatos implementados; catálogo real y fuentes por validar.
 Rama: `feature/galicia-prediccion`.

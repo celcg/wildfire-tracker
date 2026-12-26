@@ -1,5 +1,9 @@
 # Subplan 1: Data Engineering para Galicia VIIRS
 
+> **Objetivo sustituido el 2026-12-26.** Ya no se estiman probabilidades. El plan vigente
+> es [GALICIA_RISK_PLAN.md](GALICIA_RISK_PLAN.md). Este documento se conserva como registro del
+> [experimento archivado](docs/archive/viirs-probability/README.md).
+
 Fecha: 2026-10-10
 
 Estado: implementación en curso.
