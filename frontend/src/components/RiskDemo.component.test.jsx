@@ -6,7 +6,10 @@ vi.mock("../config/galiciaPreview.js", () => ({ GALICIA_WEATHER_PREVIEW: true })
 
 vi.mock("react-leaflet", async () => {
   const React = await import("react");
-  const map = { fitBounds: () => {} };
+  const map = {
+    fitBounds: () => {}, on: () => {}, off: () => {}, getPane: () => document.body,
+    attributionControl: { options: { prefix: "" }, setPrefix: () => {} },
+  };
   return {
     // Like Leaflet, build the cells only once per mounted layer.
     GeoJSON: ({ data, onEachFeature }) => {
@@ -19,6 +22,7 @@ vi.mock("react-leaflet", async () => {
     },
     MapContainer: ({ children }) => <div>{children}</div>,
     TileLayer: () => null,
+    ZoomControl: ({ zoomInTitle }) => <button title={zoomInTitle} type="button">+</button>,
     useMap: () => map,
   };
 });
@@ -164,12 +168,14 @@ test("the map tooltip changes with the language", async () => {
   weather = forecastFor;
   await open();
   const layer = () => screen.getByTestId("forecast-layer").textContent;
-  expect(layer()).toBe("30 °C · humedad mín. 40 % · lluvia 0 mm · viento máx. 5 m/s");
+  expect(layer()).toBe("30 °C<br>humedad mín. 40 %<br>lluvia 0 mm<br>viento máx. 5 m/s");
   const selector = screen.getByLabelText("Idioma / Lingua / Language");
   fireEvent.change(selector, { target: { value: "gl" } });
-  expect(layer()).toBe("30 °C · humidade mín. 40 % · chuvia 0 mm · vento máx. 5 m/s");
+  expect(layer()).toBe("30 °C<br>humidade mín. 40 %<br>chuvia 0 mm<br>vento máx. 5 m/s");
+  expect(document.querySelector(".galicia-outlook header time")).toHaveTextContent("11 de xullo de 2026");
+  expect(screen.getByTitle("Achegar")).toBeVisible();
   fireEvent.change(selector, { target: { value: "en" } });
-  expect(layer()).toBe("30 °C · min. humidity 40 % · rain 0 mm · max. wind 5 m/s");
+  expect(layer()).toBe("30 °C<br>min. humidity 40 %<br>rain 0 mm<br>max. wind 5 m/s");
 });
 
 test.each([
@@ -288,4 +294,9 @@ test("leaving the page cancels its requests, timers and listeners", async () => 
   fireEvent(window, new Event("pageshow"));
   await advance(REFRESH);
   expect(fetch).not.toHaveBeenCalled();
+});
+
+test("a missing activity history does not mention a local installation", async () => {
+  await open();
+  expect(screen.getByText("Histórico de actividad no disponible")).toBeVisible();
 });

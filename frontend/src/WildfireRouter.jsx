@@ -10,10 +10,11 @@ const RiskDemo = GALICIA_AVAILABLE
 export function WildfireRouter({ root }) {
   const language = useLanguage()
   const [path, setPath] = useState(window.location.pathname)
+  const showsGalicia = Boolean(RiskDemo) && path === GALICIA_PATH
 
   useEffect(() => {
-    document.title = `Wildfire Tracker · ${t("Iberian Peninsula")}`
-  }, [language])
+    document.title = `Wildfire Tracker · ${showsGalicia ? t("Galicia") : t("Iberian Peninsula")}`
+  }, [language, showsGalicia])
 
   useEffect(() => {
     const updatePath = () => setPath(window.location.pathname)
@@ -33,7 +34,7 @@ export function WildfireRouter({ root }) {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
-  return RiskDemo && path === GALICIA_PATH
+  return showsGalicia
     ? <Suspense fallback={<p role="status">{t("Abriendo la demo…")}</p>}><RiskDemo onNavigate={navigate} /></Suspense>
     : <App onNavigate={navigate} />
 }
