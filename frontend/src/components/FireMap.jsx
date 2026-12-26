@@ -215,13 +215,23 @@ function MapSelectionController({
 
     // Leaflet pans to fit a popup, so that has to wait until the flight ends.
     // A clicked record already has its popup open and only needs the update.
-    const showPopup = () => {
-      const layerInstance = layerInstances.current.get(selectedResult.key);
-      layerInstance?.openPopup();
-      layerInstance?.getPopup()?.update();
+    const getLayer = () => layerInstances.current.get(selectedResult.key);
+    const stopWaiting = () => map.off(flightEvents);
+    const flightEvents = {
+      zoomend: () => {
+        stopWaiting();
+        getLayer()?.openPopup();
+        getLayer()?.getPopup()?.update();
+      },
+      // An interrupted flight never ends. Not movestart: fitting a popup fires it.
+      dragstart: stopWaiting,
+      zoomstart: stopWaiting,
+      popupclose: ({ popup }) => {
+        if (popup === getLayer()?.getPopup()) stopWaiting();
+      },
     };
-    map.once("zoomend", showPopup);
-    return () => map.off("zoomend", showPopup);
+    map.on(flightEvents);
+    return stopWaiting;
   }, [layerInstances, map, navigationRequest, selectedResult]);
 
   return null;

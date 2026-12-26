@@ -8,21 +8,22 @@ import { FireMap } from "./FireMap";
 const mapMocks = vi.hoisted(() => ({
   flyTo: vi.fn(),
   getZoom: vi.fn(() => 5),
-  off: vi.fn(),
-  once: vi.fn(),
+  map: null,
   openPopup: vi.fn(),
   updatePopup: vi.fn(),
 }));
 
 vi.mock("react-leaflet", async () => {
   const React = await import("react");
+  const { Evented } = await import("leaflet");
   const Layer = React.forwardRef(function Layer(
-    { children, eventHandlers, pathOptions },
+    { center, children, eventHandlers, pathOptions },
     ref,
   ) {
+    const [popup] = React.useState(() => ({ center, update: mapMocks.updatePopup }));
     React.useImperativeHandle(ref, () => ({
-      getPopup: () => ({ update: mapMocks.updatePopup }),
-      openPopup: mapMocks.openPopup,
+      getPopup: () => popup,
+      openPopup: () => mapMocks.openPopup(popup),
     }));
     return (
       <button
@@ -35,8 +36,9 @@ vi.mock("react-leaflet", async () => {
       </button>
     );
   });
-  const { flyTo, getZoom, off, once } = mapMocks;
-  const map = { flyTo, getZoom, off, once };
+  const { flyTo, getZoom } = mapMocks;
+  const map = Object.assign(new Evented(), { flyTo, getZoom });
+  mapMocks.map = map;
   return {
     CircleMarker: Layer,
     MapContainer: ({
@@ -77,9 +79,11 @@ const fire = {
 };
 
 const fires = [fire];
+const otherFire = { ...fire, latitude: 40.3 };
+const twoFires = [fire, otherFire];
 const incidents = [];
 
-function Harness() {
+function Harness({ fires: records = fires }) {
   const [selectedKey, setSelectedKey] = useState(null);
   const [focusRequest, setFocusRequest] = useState(0);
   const [mapNavigationRequest, setMapNavigationRequest] = useState(0);
@@ -93,7 +97,7 @@ function Harness() {
   return (
     <>
       <FireMap
-        fires={fires}
+        fires={records}
         hasError={false}
         incidents={incidents}
         layer="detections"
@@ -106,7 +110,7 @@ function Harness() {
         selectedKey={selectedKey}
       />
       <DataExplorer
-        fires={fires}
+        fires={records}
         focusRequest={focusRequest}
         incidents={incidents}
         layer="detections"
@@ -128,9 +132,8 @@ test("show on map can navigate repeatedly without clearing the selection", async
       duration: 0.55,
     }),
   );
-  const [event, onArrival] = mapMocks.once.mock.lastCall;
-  expect(event).toBe("zoomend");
-  onArrival();
+  expect(mapMocks.openPopup).not.toHaveBeenCalled();
+  mapMocks.map.fire("zoomend");
   expect(mapMocks.openPopup).toHaveBeenCalledOnce();
   expect(mapMocks.updatePopup).toHaveBeenCalledOnce();
   const mapRegion = screen.getByLabelText(
@@ -147,6 +150,69 @@ test("show on map can navigate repeatedly without clearing the selection", async
   await user.click(selectedButton);
   expect(mapRegion).toHaveFocus();
   expect(mapMocks.flyTo).toHaveBeenCalledTimes(2);
+});
+
+const isWaiting = () =>
+  ["zoomend", "dragstart", "zoomstart", "popupclose"].map((event) => mapMocks.map.listens(event));
+const WAITING = [true, true, true, true];
+const NOT_WAITING = [false, false, false, false];
+
+async function showOnMap(index = 0) {
+  await userEvent.click(screen.getAllByRole("button", { name: "Show on map" })[index]);
+}
+
+test.each(["dragstart", "zoomstart"])("a %s during the flight cancels the popup", async (event) => {
+  render(<Harness />);
+  await showOnMap();
+  mapMocks.map.fire(event);
+  mapMocks.map.fire("zoomend");
+  expect(mapMocks.openPopup).not.toHaveBeenCalled();
+});
+
+test("a popup closed during the flight stays closed", async () => {
+  render(<Harness />);
+  await showOnMap();
+  mapMocks.map.fire("zoomend");
+  const [popup] = mapMocks.openPopup.mock.lastCall;
+
+  await userEvent.click(screen.getByRole("button", { name: "Show on map again" }));
+  mapMocks.map.fire("popupclose", { popup });
+  mapMocks.map.fire("zoomend");
+  expect(mapMocks.openPopup).toHaveBeenCalledOnce();
+});
+
+test("switching records during the flight opens only the new one", async () => {
+  render(<Harness fires={twoFires} />);
+  await showOnMap(0);
+  mapMocks.map.fire("zoomend");
+  const [firstPopup] = mapMocks.openPopup.mock.lastCall;
+  await userEvent.click(screen.getByRole("button", { name: "Show on map again" }));
+
+  await showOnMap(0);
+  expect(isWaiting()).toEqual(WAITING);
+  mapMocks.map.fire("popupclose", { popup: firstPopup });
+  mapMocks.map.fire("zoomend");
+  expect(mapMocks.openPopup).toHaveBeenCalledTimes(2);
+  expect(mapMocks.openPopup.mock.lastCall[0].center).toEqual([40.3, -8.6]);
+  expect(isWaiting()).toEqual(NOT_WAITING);
+});
+
+test("a new selection replaces the pending one", async () => {
+  render(<Harness fires={twoFires} />);
+  await showOnMap(0);
+  // The first record now says "Show on map again", so index 0 is the second.
+  await showOnMap(0);
+  mapMocks.map.fire("zoomend");
+  expect(mapMocks.openPopup).toHaveBeenCalledOnce();
+  expect(mapMocks.openPopup.mock.lastCall[0].center).toEqual([40.3, -8.6]);
+});
+
+test("leaving the page during the flight removes its listeners", async () => {
+  const { unmount } = render(<Harness />);
+  await showOnMap();
+  expect(isWaiting()).toEqual(WAITING);
+  unmount();
+  expect(isWaiting()).toEqual(NOT_WAITING);
 });
 
 test("map selection updates the list and Escape restores row focus", async () => {
@@ -179,7 +245,10 @@ test("map opens on the whole peninsula and allows a wider zoom", () => {
   expect(map).toHaveAttribute("data-min-zoom", "4");
 });
 
-beforeEach(() => setLanguage("en"));
+beforeEach(() => {
+  vi.clearAllMocks();
+  setLanguage("en");
+});
 
 const incident = {
   id: "incident-example",
