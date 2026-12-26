@@ -28,6 +28,7 @@ const TOMORROW = "2026-07-11";
 const REFRESH = 900_000;
 const RETAINED = "1 zonas del mapa (cuadrícula H3). No se pudo actualizar la previsión. Se mantiene la última cargada.";
 const NOT_PUBLISHED = "La previsión de mañana todavía no está disponible";
+const TOMORROW_FAILED = "1 zonas del mapa (cuadrícula H3). No se pudo cargar la previsión de mañana";
 const NOT_LOADED = "No se pudo cargar la previsión";
 
 const forecastFor = (day, temperature = 30, run = "2026-07-10T00:00:00Z") => Response.json({
@@ -47,6 +48,11 @@ const advance = (ms) => act(() => vi.advanceTimersByTimeAsync(ms));
 const open = async () => { render(<RiskDemo />); await advance(0); };
 const heading = () => screen.getByRole("heading", { level: 2, name: /previsión/i }).textContent;
 const shownDate = () => document.querySelector(".galicia-outlook header time").dateTime;
+const forecastCalls = () => fetch.mock.calls.filter(([path]) => path.startsWith("/galicia-weather"));
+const setHidden = (hidden) => {
+  vi.spyOn(document, "hidden", "get").mockReturnValue(hidden);
+  fireEvent(document, new Event("visibilitychange"));
+};
 const status = () => document.querySelector(".galicia-map-readout [role=status]").textContent;
 
 beforeEach(() => {
@@ -61,6 +67,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -137,7 +144,8 @@ test("the heading follows the Madrid date while a retained forecast crosses midn
   expect(heading()).toBe("Previsión de hoy");
   expect(shownDate()).toBe(TOMORROW);
 
-  await advance(24 * 3_600_000);
+  vi.setSystemTime(new Date("2026-07-11T22:00:00Z"));
+  await advance(1000);
   expect(heading()).toBe("Última previsión disponible");
   expect(shownDate()).toBe(TOMORROW);
   expect(status()).toBe(RETAINED);
@@ -148,8 +156,8 @@ test("today's forecast is shown when tomorrow's is not published", async () => {
   await open();
   expect(heading()).toBe("Previsión de hoy");
   expect(shownDate()).toBe(TODAY);
-  const days = fetch.mock.calls.map(([path]) => path).filter((path) => path.startsWith("/galicia-weather"));
-  expect(days).toEqual(["/galicia-weather?day=" + TOMORROW, "/galicia-weather?day=" + TODAY]);
+  expect(status()).toBe("1 zonas del mapa (cuadrícula H3)");
+  expect(forecastCalls().map(([path]) => path)).toEqual(["/galicia-weather?day=" + TOMORROW, "/galicia-weather?day=" + TODAY]);
 });
 
 test("the map tooltip changes with the language", async () => {
@@ -162,4 +170,122 @@ test("the map tooltip changes with the language", async () => {
   expect(layer()).toBe("30 °C · humidade mín. 40 % · chuvia 0 mm · vento máx. 5 m/s");
   fireEvent.change(selector, { target: { value: "en" } });
   expect(layer()).toBe("30 °C · min. humidity 40 % · rain 0 mm · max. wind 5 m/s");
+});
+
+test.each([
+  ["a summer day", "2026-07-10T10:00:00Z", "2026-07-10T21:59:59Z"],
+  ["the 23-hour day", "2026-03-28T23:30:00Z", "2026-03-29T21:59:59Z"],
+  ["the 25-hour day", "2026-10-24T22:30:00Z", "2026-10-25T22:59:59Z"],
+])("the heading and data change at Madrid midnight on %s", async (_, start, lastSecond) => {
+  vi.setSystemTime(new Date(start));
+  weather = forecastFor;
+  await open();
+  const retained = shownDate();
+  vi.setSystemTime(new Date(lastSecond));
+  weather = notFound;
+  fireEvent(window, new Event("pageshow"));
+  await advance(0);
+  expect(heading()).toBe("Previsión de mañana");
+
+  fetch.mockClear();
+  await advance(1000);
+  expect(heading()).toBe("Previsión de hoy");
+  expect(shownDate()).toBe(retained);
+  expect(forecastCalls()).toHaveLength(2);
+});
+
+test.each([
+  ["the tab returns", () => fireEvent(document, new Event("visibilitychange"))],
+  ["the page is restored", () => fireEvent(window, new Event("pageshow"))],
+])("an outdated heading is corrected at once when %s", async (_, comeBack) => {
+  weather = forecastFor;
+  await open();
+  weather = networkError;
+  vi.setSystemTime(new Date("2026-07-13T10:00:00Z"));
+  comeBack();
+  expect(heading()).toBe("Última previsión disponible");
+  expect(shownDate()).toBe(TOMORROW);
+
+  weather = forecastFor;
+  await advance(0);
+  comeBack();
+  await advance(0);
+  expect(heading()).toBe("Previsión de mañana");
+  expect(shownDate()).toBe("2026-07-14");
+});
+
+test("a hidden tab does not refresh, and refreshes once when it returns", async () => {
+  weather = forecastFor;
+  await open();
+  setHidden(true);
+  fetch.mockClear();
+  await advance(2 * REFRESH);
+  expect(forecastCalls()).toHaveLength(0);
+
+  setHidden(false);
+  fireEvent(window, new Event("pageshow"));
+  await advance(0);
+  expect(forecastCalls()).toHaveLength(1);
+});
+
+test.each([["network error", networkError], ["5xx", serverError], ["malformed answer", () => new Response("{")]])(
+  "today's forecast is shown with a message when tomorrow's has a %s", async (_, failure) => {
+    weather = (day) => day === TODAY ? forecastFor(day) : failure();
+    await open();
+    expect(heading()).toBe("Previsión de hoy");
+    expect(shownDate()).toBe(TODAY);
+    expect(status()).toBe(TOMORROW_FAILED);
+  });
+
+test("a failed source for today is not reported as a failure of tomorrow's forecast", async () => {
+  weather = (day) => day === TODAY ? serverError() : notFound();
+  fallback = (day) => day === TODAY ? forecastFor(day) : indexPage();
+  await open();
+  expect(heading()).toBe("Previsión de hoy");
+  expect(status()).toBe("1 zonas del mapa (cuadrícula H3)");
+});
+
+test("a late answer from an older refresh changes neither the forecast nor the message", async () => {
+  const late = Promise.withResolvers();
+  weather = () => late.promise;
+  await open();
+  weather = forecastFor;
+  await advance(REFRESH);
+  expect(status()).toBe("1 zonas del mapa (cuadrícula H3)");
+
+  weather = networkError;
+  late.reject(new TypeError("Failed to fetch"));
+  await advance(0);
+  expect(screen.getByTestId("forecast-layer")).toHaveTextContent("30 °C");
+  expect(status()).toBe("1 zonas del mapa (cuadrícula H3)");
+});
+
+test("a published forecast never shows probabilities, even if the file contains them", async () => {
+  weather = async (day) => {
+    const data = await forecastFor(day).json();
+    data.features[0].properties.probability = 0.123;
+    return Response.json(data);
+  };
+  await open();
+  expect(screen.getByTestId("forecast-layer")).toHaveTextContent("30 °C");
+  expect(screen.queryByLabelText("Capa del mapa")).not.toBeInTheDocument();
+  expect(document.body).not.toHaveTextContent("12,3");
+  expect(document.body).not.toHaveTextContent("Probabilidad");
+});
+
+test("leaving the page cancels its requests, timers and listeners", async () => {
+  fetch.mockImplementation(() => new Promise(() => {}));
+  const { unmount } = render(<RiskDemo />);
+  await advance(0);
+  const signals = fetch.mock.calls.map(([, { signal }]) => signal);
+  expect(signals).toHaveLength(2);
+  unmount();
+  expect(signals.every(({ aborted }) => aborted)).toBe(true);
+  expect(vi.getTimerCount()).toBe(0);
+
+  fetch.mockClear();
+  fireEvent(document, new Event("visibilitychange"));
+  fireEvent(window, new Event("pageshow"));
+  await advance(REFRESH);
+  expect(fetch).not.toHaveBeenCalled();
 });

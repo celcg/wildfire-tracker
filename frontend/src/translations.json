@@ -444,6 +444,11 @@
     "es": "No se pudo cargar la previsión",
     "gl": "Non se puido cargar a previsión"
   },
+  "No se pudo cargar la previsión de mañana": {
+    "en": "Tomorrow’s forecast could not be loaded",
+    "es": "No se pudo cargar la previsión de mañana",
+    "gl": "Non se puido cargar a previsión de mañá"
+  },
   "No se pudo actualizar la previsión. Se mantiene la última cargada.": {
     "en": "The forecast could not be updated. Showing the last one loaded.",
     "es": "No se pudo actualizar la previsión. Se mantiene la última cargada.",

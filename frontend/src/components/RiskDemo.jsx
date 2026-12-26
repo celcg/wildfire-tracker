@@ -43,15 +43,17 @@ async function readJson(path, signal) {
 
 async function readPublishedForecast(signal) {
   let failed = false;
+  let tomorrowFailed = false;
   for (const offset of [1, 0]) {
     const target = dateInGalicia(offset);
     for (const path of ["/galicia-weather?day=" + target, "/galicia-data/" + target + ".geojson"]) {
       const data = await readJson(path, signal).catch(() => false);
       if (signal.aborted) return {};
       if (data?.target_date === target && data.mode === PROSPECTIVE &&
-          data.forecast_scope === "weather_only" && data.features?.length) return { data, failed };
+          data.forecast_scope === "weather_only" && data.features?.length) return { data, failed, tomorrowFailed };
       if (data !== null) failed = true;
     }
+    if (offset) tomorrowFailed = failed;
   }
   return { data: null, failed };
 }
@@ -83,35 +85,56 @@ export function RiskDemo({ onNavigate }) {
   const [, setToday] = useState(() => dateInGalicia(0));
   const [view, setView] = useState("temperature");
   const [forecast, setForecast] = useState(null);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [problem, setProblem] = useState(null);
   const [activity, setActivity] = useState(null);
 
   useEffect(() => {
-    const request = new AbortController();
+    const page = new AbortController();
     let shown = null;
+    let request = null;
+    let requestedAt;
+    let requestedOn;
     const refresh = async () => {
-      const { data, failed } = await (GALICIA_WEATHER_PREVIEW ? readPublishedForecast : readLocalForecast)(request.signal);
-      if (request.signal.aborted) return;
+      // A newer refresh cancels the older one, so a late answer changes nothing.
+      request?.abort();
+      const current = request = new AbortController();
+      requestedAt = Date.now();
+      requestedOn = dateInGalicia(0);
+      const { data, failed, tomorrowFailed } =
+        await (GALICIA_WEATHER_PREVIEW ? readPublishedForecast : readLocalForecast)(current.signal);
+      if (current.signal.aborted) return;
+      request = null;
       const replace = data && (!shown || forecastVersion(data) >= forecastVersion(shown));
       if (replace) shown = data;
       setForecast(shown ?? false);
-      setLoadFailed(!replace && failed);
+      if (replace) setProblem(tomorrowFailed ? "No se pudo cargar la previsión de mañana" : null);
+      else if (!failed) setProblem(null);
+      else setProblem(shown ? "No se pudo actualizar la previsión. Se mantiene la última cargada." : "No se pudo cargar la previsión");
     };
+    const update = (returning) => {
+      const today = dateInGalicia(0);
+      setToday(today);
+      if (!GALICIA_WEATHER_PREVIEW || document.hidden) return;
+      const due = today !== requestedOn || Date.now() - requestedAt >= 900_000;
+      if (due || (returning && !request)) void refresh();
+    };
+    const onReturn = () => update(true);
     void refresh();
-    const timer = GALICIA_WEATHER_PREVIEW
-      ? window.setInterval(() => { if (!document.hidden) void refresh(); }, 900_000)
-      : undefined;
-    // Re-render when the date changes so the heading stays right across midnight.
-    const clock = window.setInterval(() => setToday(dateInGalicia(0)), 60_000);
+    // Comparing the date every second stays right across DST changes and after sleep.
+    const clock = window.setInterval(() => update(false), 1000);
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("pageshow", onReturn);
     const activityPath = GALICIA_WEATHER_PREVIEW
       ? "/galicia-data/activity.json" : "/api/risk-demo/activity";
-    readJson(activityPath, request.signal)
-      .then((data) => { if (!request.signal.aborted) setActivity(data ?? false); })
-      .catch(() => { if (!request.signal.aborted) setActivity(false); });
+    readJson(activityPath, page.signal)
+      .then((data) => { if (!page.signal.aborted) setActivity(data ?? false); })
+      .catch(() => { if (!page.signal.aborted) setActivity(false); });
     return () => {
-      request.abort();
-      window.clearInterval(timer);
+      page.abort();
+      request?.abort();
       window.clearInterval(clock);
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("pageshow", onReturn);
     };
   }, []);
 
@@ -129,9 +152,9 @@ export function RiskDemo({ onNavigate }) {
     ? Math.max(...forecast.features.map(({ properties }) => properties.probability)) : null;
   const mapStatus = forecast
     ? forecast.features.length + t(" zonas del mapa (cuadrícula H3)") +
-      (loadFailed ? ". " + t("No se pudo actualizar la previsión. Se mantiene la última cargada.") : "")
+      (problem ? ". " + t(problem) : "")
     : forecast === null ? t("Cargando la previsión…")
-      : loadFailed ? t("No se pudo cargar la previsión") : t("La previsión de mañana todavía no está disponible");
+      : t(problem ?? "La previsión de mañana todavía no está disponible");
 
   return (
     <main className="risk-demo" lang={language}>
