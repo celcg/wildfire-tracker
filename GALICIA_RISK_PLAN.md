@@ -1,7 +1,7 @@
 # Plan: riesgo de incendio en Galicia
 
 Actualizado: 2026-12-26.
-Estado: decisiones confirmadas; implementación sin empezar.
+Estado: decisiones confirmadas; R1 terminada en local, sigue R2.
 Plan general: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Sustituye al objetivo de probabilidades, [archivado aquí](docs/archive/viirs-probability/README.md).
 
@@ -86,16 +86,15 @@ resultado nunca sale de la escala.
 [Open-Meteo gratuito](https://open-meteo.com/en/terms) permite, para uso no
 comercial, menos de 10.000 llamadas al día, 5.000 por hora y 600 por minuto.
 
-| Uso | Peso estimado |
+| Uso | Peso |
 | --- | --- |
-| Previsión de 148 puntos, pocos días | 148 |
-| Previsión con 90 días previos | unas 400 por ejecución |
-| Un año de histórico para validar | unas 1.550, repartidas en lotes |
+| Una actualización: 148 puntos, 90 días previos, hoy y mañana | 393 (medido) |
+| Un año de histórico para validar | unas 1.550, repartidas en lotes (estimado) |
 
-Es una estimación. Supone que cada punto cuenta por separado y que el peso crece
-a partir de dos semanas de datos. La [página de precios](https://open-meteo.com/en/pricing)
-confirma lo segundo, pero no cómo cuentan varios puntos en una petición. R1 lo
-comprueba. **Si no cabe en la cuota gratuita, se pregunta antes de seguir.**
+Open-Meteo indica el coste en la cabecera `X-RateLimit-Cost`. El 2026-12-26 se
+comprobó que cada punto cuenta por separado y que el peso crece con los días
+pedidos. Dos actualizaciones no caben en el mismo minuto: el límite es de 600.
+**Si una necesidad nueva no cabe en la cuota gratuita, se pregunta antes de seguir.**
 
 El almacenamiento sigue en el bucket privado actual. La previsión de Galicia
 tiene un máximo propio de 200 lecturas al día y se consulta cada 30 minutos.
@@ -104,9 +103,12 @@ tiene un máximo propio de 200 lecturas al día y se consulta cada 30 minutos.
 
 ### R1. Meteorología de 148 puntos
 
-- [ ] Comprobar la cuota con una petición pequeña y luego con las 148 zonas.
-- [ ] Obtener datos horarios y extraer los valores del mediodía y la lluvia.
-- [ ] Rechazar datos incompletos, fechas equivocadas y unidades inesperadas.
+- [x] Comprobar la cuota con una petición pequeña y luego con las 148 zonas.
+- [x] Obtener datos horarios y extraer los valores del mediodía y la lluvia.
+- [x] Rechazar datos incompletos, fechas equivocadas y unidades inesperadas.
+
+Hecho el 2026-12-26 en `noon_weather.py`: 148 zonas, 92 días por zona, sin huecos.
+Todavía no se usa en la web.
 
 Cierre: 148 zonas completas para hoy y mañana, dentro de la cuota.
 

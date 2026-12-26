@@ -313,3 +313,18 @@ top-decile recall from 16.8% to 18.5%. Both variants recovered one of the
 five winter positives. The alternative uses the same fitted model across
 the year, with potential seasonal differences conveyed by the weather
 inputs. The seasonal holdouts are evaluation subsets.
+
+## Noon weather for the fire risk index (26 December 2026)
+
+`wildfire_risk.noon_weather` collects what the Fire Weather Index needs: noon
+(12:00 UTC) temperature, humidity and wind in km/h, plus rain over the previous
+24 hours, for all 148 cells. It covers 90 past days, today and tomorrow, and
+rejects the whole collection if any value is missing or implausible.
+
+```powershell
+python -m wildfire_risk.noon_weather $boundary ml/data/noon-weather.json
+```
+
+One run costs about 393 of the 600 calls per minute and 10,000 per day that
+Open-Meteo allows free of charge, so leave a minute between runs. Past values are
+archived forecasts, not station observations.

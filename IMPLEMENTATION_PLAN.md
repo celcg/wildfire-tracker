@@ -84,8 +84,9 @@ The Galicia view will show a risk level for today and tomorrow in each of the
 148 H3 cells, and explain its causes. The level comes from the Fire Weather Index
 with fixed EFFIS thresholds; forest and shrub cover may move it by one step.
 No probabilities are published. See [GALICIA_RISK_PLAN.md](GALICIA_RISK_PLAN.md)
-for decisions, phases R1-R7 and acceptance criteria. Next: R1, hourly weather for
-148 points within the free Open-Meteo quota.
+for decisions, phases R1-R7 and acceptance criteria. R1 is
+complete locally: noon weather for 148 points at a measured cost of 393 calls per
+update, within the free quota. Next: R2, the FWI calculation.
 
 The detection-probability experiment is
 [archived](docs/archive/viirs-probability/README.md). Its grid, forest cover and
@@ -146,7 +147,7 @@ decision updates both the implementation and this plan.
 
 | Milestone | Outcome | Status |
 | --- | --- | --- |
-| P. Galicia fire risk | Explained FWI risk levels for today and tomorrow | Prioritized; planned, implementation not started |
+| P. Galicia fire risk | Explained FWI risk levels for today and tomorrow | Prioritized; R1 complete locally |
 | 0. Stable baseline | Green, reproducible, automated validation | Completed locally |
 | 1. Core map experience | Accessible, filterable, resilient live-data UI | Not started |
 | 2. Historical intelligence | Useful trends without coupling the live map to BigQuery | Not started |
@@ -991,3 +992,4 @@ final selection. See D1–D4 and F3/F4/F6 in FORECAST_VALIDATION_SUBPLAN.md.
 | 2026-12-08 | Se evaluó en local el aporte de la meteorología del día anterior, la precipitación acumulada de siete días y la cobertura MFE. La comparación emparejó 49.621 filas en 143 celdas y mantuvo un ámbito forestal de 120 celdas. La mejora de recuperación en verano no se sostuvo con todas las variables ni en invierno. Sigue pendiente validar la disponibilidad de observaciones al corte y reunir más casos positivos de invierno. |
 | 2026-12-08 | Se habilitó la actualización pública de la previsión meteorológica de Galicia mediante Cloud Scheduler, Cloud Run y el bucket privado regional existente. Se comprobó una publicación completa de 148 celdas, una invocación por Scheduler sin escritura duplicada y la carga desde la web pública. La probabilidad de detección sigue pendiente de validación. |
 | 2026-12-26 | Rewrote the Galicia plan around risk levels (R1-R7), archived the probability experiment with its documentation and recorded that AI search will not be published. |
+| 2026-12-26 | Completed Galicia R1: validated noon weather and 24-hour rain for all 148 cells with 90 days of history. Tested with mocks and one real run; not connected to the web or deployed. |
