@@ -185,10 +185,6 @@ export function DataExplorer({
   };
 
   useEffect(() => {
-    selectedResultRef.current?.scrollIntoView?.({ block: "nearest" });
-  }, [pagination.page, selectedKey, selectedResultRef]);
-
-  useEffect(() => {
     if (focusRequest > 0) {
       selectedResultRef.current?.focus();
     }

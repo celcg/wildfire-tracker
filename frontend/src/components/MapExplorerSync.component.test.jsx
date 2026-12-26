@@ -8,7 +8,10 @@ import { FireMap } from "./FireMap";
 const mapMocks = vi.hoisted(() => ({
   flyTo: vi.fn(),
   getZoom: vi.fn(() => 5),
+  off: vi.fn(),
+  once: vi.fn(),
   openPopup: vi.fn(),
+  updatePopup: vi.fn(),
 }));
 
 vi.mock("react-leaflet", async () => {
@@ -17,7 +20,10 @@ vi.mock("react-leaflet", async () => {
     { children, eventHandlers, pathOptions },
     ref,
   ) {
-    React.useImperativeHandle(ref, () => ({ openPopup: mapMocks.openPopup }));
+    React.useImperativeHandle(ref, () => ({
+      getPopup: () => ({ update: mapMocks.updatePopup }),
+      openPopup: mapMocks.openPopup,
+    }));
     return (
       <button
         aria-label="map result"
@@ -29,7 +35,8 @@ vi.mock("react-leaflet", async () => {
       </button>
     );
   });
-  const map = { flyTo: mapMocks.flyTo, getZoom: mapMocks.getZoom };
+  const { flyTo, getZoom, off, once } = mapMocks;
+  const map = { flyTo, getZoom, off, once };
   return {
     CircleMarker: Layer,
     MapContainer: ({
@@ -121,6 +128,11 @@ test("show on map can navigate repeatedly without clearing the selection", async
       duration: 0.55,
     }),
   );
+  const [event, onArrival] = mapMocks.once.mock.lastCall;
+  expect(event).toBe("zoomend");
+  onArrival();
+  expect(mapMocks.openPopup).toHaveBeenCalledOnce();
+  expect(mapMocks.updatePopup).toHaveBeenCalledOnce();
   const mapRegion = screen.getByLabelText(
     "Map of satellite thermal detections",
   );
