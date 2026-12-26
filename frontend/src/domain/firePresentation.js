@@ -39,8 +39,9 @@ export function getIntensityTitle(frp) {
  * UTC is explicit because showing a local-looking time would be ambiguous.
  */
 function acquisitionClock(value) {
-  if (!/^\d{1,4}$/.test(String(value ?? ""))) return null;
+  if (value === null || value === undefined || value === "") return null;
   const digits = String(value).padStart(4, "0");
+  if (!/^([01]\d|2[0-3])[0-5]\d$/.test(digits)) return null;
   return digits.slice(0, 2) + ":" + digits.slice(2);
 }
 
@@ -49,12 +50,18 @@ export function formatConfidence(value) {
   return CONFIDENCE_LABELS[normalized] ?? String(value ?? "Unknown");
 }
 
-export function formatFrp(value) {
+/** Swapping the separator avoids relying on Galician data in each browser. */
+export function formatDecimal(number, digits, locale = "en-GB") {
+  const text = number.toFixed(digits);
+  return locale.startsWith("en") ? text : text.replace(".", ",");
+}
+
+export function formatFrp(value, locale) {
   if (value === null || value === undefined || value === "") {
     return "Not available";
   }
   const power = Number(value);
-  return Number.isFinite(power) ? power.toFixed(2) + " MW" : "Not available";
+  return Number.isFinite(power) ? formatDecimal(power, 2, locale) + " MW" : "Not available";
 }
 
 export function formatCoordinates(latitude, longitude) {
@@ -83,7 +90,7 @@ export function formatCoordinates(latitude, longitude) {
   return `${parsedLatitude.toFixed(4)}, ${parsedLongitude.toFixed(4)}`;
 }
 
-export function formatObservedAt(value, locale = "en-GB") {
+function formatUtc(value, locale = "en-GB", showTime = true) {
   if (!value) return "Unknown";
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "Unknown";
@@ -93,18 +100,29 @@ export function formatObservedAt(value, locale = "en-GB") {
       "xaneiro", "febreiro", "marzo", "abril", "maio", "xuño",
       "xullo", "agosto", "setembro", "outubro", "novembro", "decembro",
     ];
-    return `${date.getUTCDate()} de ${months[date.getUTCMonth()]} de ${date.getUTCFullYear()}, ${date.toISOString().slice(11, 16)} UTC`;
+    const day = `${date.getUTCDate()} de ${months[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
+    return showTime ? `${day}, ${date.toISOString().slice(11, 16)} UTC` : day;
   }
-  return new Intl.DateTimeFormat(locale, {
+  const text = new Intl.DateTimeFormat(locale, {
     dateStyle: "long",
-    timeStyle: "short",
+    timeStyle: showTime ? "short" : undefined,
     timeZone: "UTC",
-  }).format(date) + " UTC";
+  }).format(date);
+  return showTime ? text + " UTC" : text;
 }
 
+export function formatObservedAt(value, locale) {
+  return formatUtc(value, locale);
+}
+
+/** Keeps the acquisition date when NASA's time is missing or malformed. */
 export function formatDetectionObservedAt(fire, locale) {
   const clock = acquisitionClock(fire.acq_time);
-  return formatObservedAt(clock && `${fire.acq_date}T${clock}:00Z`, locale);
+  return formatUtc(
+    fire.acq_date && `${fire.acq_date}T${clock ?? "00:00"}:00Z`,
+    locale,
+    Boolean(clock),
+  );
 }
 
 export function formatSyncTime(timestamp, locale) {

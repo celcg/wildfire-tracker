@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  formatDuration,
   formatIncidentSatellites,
   hasClusterArea,
 } from "./incidentPresentation.js";
@@ -18,6 +19,13 @@ test("only incidents with multiple detections are rendered as cluster areas", ()
 
 test("a cluster without a valid polygon is not rendered as an area", () => {
   assert.equal(hasClusterArea({ boundary: [], detection_count: 2 }), false);
+});
+
+test("formats duration with the separator of each language", () => {
+  assert.equal(formatDuration(1.5), "1.5 h");
+  assert.equal(formatDuration(1.5, "es-ES"), "1,5 h");
+  assert.equal(formatDuration(1.5, "gl-ES"), "1,5 h");
+  assert.equal(formatDuration(0.5, "es-ES"), "30 min");
 });
 
 test("lists unique satellites represented in a cluster", () => {

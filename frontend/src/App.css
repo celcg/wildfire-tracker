@@ -332,6 +332,7 @@ h2 {
 }
 .fire-map {
   z-index: 0;
+  container-type: size;
   width: 100%;
   height: min(68vh, 720px);
   min-height: 500px;
@@ -355,12 +356,12 @@ h2 {
 .return-to-result {
   right: 18px;
   padding: 8px 12px;
-  color: var(--ink);
+  color: #fff3e6;
   border-color: var(--line-strong);
   background: rgba(26, 14, 10, 0.96);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
-.return-to-result:hover { transform: translateY(-1px); border-color: var(--focus); background: var(--surface-cool); }
+.return-to-result:hover { transform: translateY(-1px); border-color: #ff9b4a; background: #4a291b; }
 .empty-state { margin: 10px 0 0; padding: 13px 16px; border-radius: 10px; color: var(--ink); background: var(--surface-cool); }
 
 .fire-map .leaflet-control-zoom,
@@ -377,7 +378,20 @@ h2 {
 .fire-map .leaflet-popup-content-wrapper,
 .fire-map .leaflet-popup-tip { border-radius: 8px; color: #f2f5f4; background: rgba(20, 35, 40, 0.98); }
 .fire-map .leaflet-popup-content-wrapper { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32); }
-.fire-map .leaflet-popup-content { line-height: 1.5; }
+/* Leaves room for the padding set in FireMap.jsx, the tip and the margins. */
+.fire-map .leaflet-popup-content {
+  max-width: calc(100cqw - 68px);
+  max-height: calc(100cqh - 202px);
+  overflow-y: auto;
+  line-height: 1.4;
+  /* The light edge shows that there is more to scroll; the cover hides it at the end. */
+  background:
+    linear-gradient(transparent, rgb(20, 35, 40) 60%) bottom / 100% 40px no-repeat local,
+    linear-gradient(transparent, rgba(255, 176, 46, 0.3)) bottom / 100% 16px no-repeat scroll;
+}
+.fire-map a.leaflet-popup-close-button { color: #c8d5d4; }
+.fire-map a.leaflet-popup-close-button:hover,
+.fire-map a.leaflet-popup-close-button:focus { color: #fff; }
 .fire-map .leaflet-popup-content strong { color: #ffb02e; font-size: 0.92rem; }
 .fire-map .cluster-count {
   display: grid;
@@ -396,13 +410,13 @@ h2 {
 }
 .fire-map .cluster-count::before { display: none; }
 .fire-map .possible-area { stroke-linecap: round; stroke-linejoin: round; }
-.incident-id { margin: 4px 0 0; color: #b8c9c9; font-size: 0.72rem; }
-.incident-note { max-width: 250px; margin: 10px 0 0; color: #c8d5d4; font-size: 0.78rem; }
-.detection-data { min-width: 210px; margin: 10px 0 2px; }
-.detection-data div { display: grid; grid-template-columns: 1fr auto; gap: 18px; padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.fire-map .incident-id { margin: 2px 0 0; color: #b8c9c9; font-size: 0.72rem; }
+.fire-map .incident-note { margin: 8px 0 0; color: #c8d5d4; font-size: 0.78rem; }
+.detection-data { min-width: 210px; margin: 6px 0 2px; }
+.detection-data div { display: grid; grid-template-columns: 1fr auto; gap: 18px; padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
 .detection-data div:last-child { border-bottom: 0; }
 .detection-data dt { color: #b8c9c9; }
-.detection-data dd { margin: 0; color: #fff; font-weight: 650; }
+.detection-data dd { margin: 0; text-align: right; color: #fff; font-weight: 650; }
 
 .intensity-key {
   display: grid;

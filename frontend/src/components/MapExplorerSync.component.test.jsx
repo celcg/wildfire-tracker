@@ -8,7 +8,10 @@ import { FireMap } from "./FireMap";
 const mapMocks = vi.hoisted(() => ({
   flyTo: vi.fn(),
   getZoom: vi.fn(() => 5),
+  off: vi.fn(),
+  once: vi.fn(),
   openPopup: vi.fn(),
+  updatePopup: vi.fn(),
 }));
 
 vi.mock("react-leaflet", async () => {
@@ -17,7 +20,10 @@ vi.mock("react-leaflet", async () => {
     { children, eventHandlers, pathOptions },
     ref,
   ) {
-    React.useImperativeHandle(ref, () => ({ openPopup: mapMocks.openPopup }));
+    React.useImperativeHandle(ref, () => ({
+      getPopup: () => ({ update: mapMocks.updatePopup }),
+      openPopup: mapMocks.openPopup,
+    }));
     return (
       <button
         aria-label="map result"
@@ -29,7 +35,8 @@ vi.mock("react-leaflet", async () => {
       </button>
     );
   });
-  const map = { flyTo: mapMocks.flyTo, getZoom: mapMocks.getZoom };
+  const { flyTo, getZoom, off, once } = mapMocks;
+  const map = { flyTo, getZoom, off, once };
   return {
     CircleMarker: Layer,
     MapContainer: ({
@@ -121,6 +128,11 @@ test("show on map can navigate repeatedly without clearing the selection", async
       duration: 0.55,
     }),
   );
+  const [event, onArrival] = mapMocks.once.mock.lastCall;
+  expect(event).toBe("zoomend");
+  onArrival();
+  expect(mapMocks.openPopup).toHaveBeenCalledOnce();
+  expect(mapMocks.updatePopup).toHaveBeenCalledOnce();
   const mapRegion = screen.getByLabelText(
     "Map of satellite thermal detections",
   );
@@ -199,20 +211,31 @@ const mapProps = {
 };
 
 test("open detection popups follow the selected language", () => {
-  render(<FireMap {...mapProps} fires={fires} incidents={incidents} layer="detections" />);
+  render(<FireMap {...mapProps} fires={[{ ...fire, confidence: "l" }]} incidents={incidents} layer="detections" />);
   const popup = screen.getByRole("button", { name: "map result" });
   expect(popup).toHaveTextContent("Moderate thermal intensity");
   expect(popup).toHaveTextContent("23 September 2026 at 10:15 UTC");
+  expect(popup).toHaveTextContent("Confidence (category)Low");
+  expect(popup).toHaveTextContent("8.00 MW");
 
   act(() => setLanguage("es"));
   expect(popup).toHaveTextContent("Intensidad térmica moderada");
   expect(popup).toHaveTextContent("23 de septiembre de 2026, 10:15 UTC");
-  expect(popup).toHaveTextContent("Confianza (categoría)Nominal");
+  expect(popup).toHaveTextContent("Confianza (categoría)Baja");
+  expect(popup).toHaveTextContent("8,00 MW");
 
   act(() => setLanguage("gl"));
   expect(popup).toHaveTextContent("Intensidade térmica moderada");
   expect(popup).toHaveTextContent("23 de setembro de 2026, 10:15 UTC");
-  expect(popup).toHaveTextContent("Confianza (categoría)Nominal");
+  expect(popup).toHaveTextContent("Confianza (categoría)Baixa");
+  expect(popup).toHaveTextContent("8,00 MW");
+});
+
+test("a detection popup keeps its date when the time is malformed", () => {
+  render(<FireMap {...mapProps} fires={[{ ...fire, acq_time: "9999" }]} incidents={incidents} layer="detections" />);
+  act(() => setLanguage("es"));
+  const popup = screen.getByRole("button", { name: "map result" });
+  expect(popup).toHaveTextContent("Observado23 de septiembre de 2026Satélite");
 });
 
 test("open cluster popups follow the selected language", () => {
@@ -222,14 +245,14 @@ test("open cluster popups follow the selected language", () => {
 
   act(() => setLanguage("es"));
   for (const text of [
-    "Intensidad agregada alta", "FRP máximoNo disponible",
+    "Intensidad agregada alta", "FRP total60,00 MW", "FRP máximoNo disponible",
     "Lapso observadoObservación única", "TendenciaEn aumento", "ConfianzaBaja",
     "23 de septiembre de 2026, 10:15 UTC",
   ]) expect(popup).toHaveTextContent(text);
 
   act(() => setLanguage("gl"));
   for (const text of [
-    "Intensidade agregada alta", "FRP máximoNon dispoñible",
+    "Intensidade agregada alta", "FRP total60,00 MW", "FRP máximoNon dispoñible",
     "Lapso observadoObservación única", "TendenciaEn aumento", "ConfianzaBaixa",
     "23 de setembro de 2026, 10:15 UTC",
   ]) expect(popup).toHaveTextContent(text);

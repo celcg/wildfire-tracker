@@ -1,4 +1,5 @@
 import { INCIDENT_SEVERITY_LEVELS } from "../config/fireConfig.js";
+import { formatDecimal } from "./firePresentation.js";
 
 export function getIncidentSeverity(totalFrp) {
   const power = Number(totalFrp);
@@ -40,7 +41,7 @@ export function formatIncidentRange(levelIndex) {
     : lowerBound + "+ MW";
 }
 
-export function formatDuration(hours) {
+export function formatDuration(hours, locale) {
   const duration = Number(hours);
   if (!Number.isFinite(duration) || duration === 0) {
     return "Single observation";
@@ -48,7 +49,7 @@ export function formatDuration(hours) {
   if (duration < 1) {
     return Math.round(duration * 60) + " min";
   }
-  return duration.toFixed(1) + " h";
+  return formatDecimal(duration, 1, locale) + " h";
 }
 
 export function formatTrend(trend) {

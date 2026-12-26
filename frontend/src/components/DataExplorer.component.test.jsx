@@ -1,10 +1,11 @@
 import { setLanguage } from "../services/i18n";
 import axe from "axe-core";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { DataErrorNotice } from "./DataErrorNotice";
 import { DataExplorer } from "./DataExplorer";
+import { IncidentSummary } from "./IncidentSummary";
 import { MapStatus } from "./MapStatus";
 
 const fire = {
@@ -169,6 +170,31 @@ test("primary loading, error, and result states have no axe violations", async (
 
   const results = await axe.run(container);
   expect(results.violations).toEqual([]);
+});
+
+test("cluster records follow the grammar and number format of each language", () => {
+  const props = { fires: [], layer: "clusters", onShowOnMap: () => {}, selectedKey: null, selectedResultRef: createRef() };
+  const long = { ...incident, id: "long", detection_count: 3, duration_hours: 1.5 };
+  render(
+    <>
+      <IncidentSummary collection={{ incident_count: 2, incidents: [incident, long] }} />
+      <DataExplorer {...props} incidents={[incident, long]} />
+    </>,
+  );
+  const expected = {
+    en: ["1 detection near 42.1200, -8.5400", "3 detections near 42.1200, -8.5400", "High", "18.40 MW", "1.5 h"],
+    es: ["1 detección cerca de 42.1200, -8.5400", "3 detecciones cerca de 42.1200, -8.5400", "Alta", "18,40 MW", "1,5 h"],
+    gl: ["1 detección preto de 42.1200, -8.5400", "3 deteccións preto de 42.1200, -8.5400", "Alta", "18,40 MW", "1,5 h"],
+  };
+  for (const [language, [one, many, confidence, frp, duration]] of Object.entries(expected)) {
+    act(() => setLanguage(language));
+    expect(screen.getByText(one)).toBeVisible();
+    expect(screen.getByText(many)).toBeVisible();
+    expect(screen.getAllByText(confidence)).toHaveLength(2);
+    // Total and peak for both records, plus the summary.
+    expect(screen.getAllByText(frp)).toHaveLength(5);
+    expect(screen.getByText(duration)).toBeVisible();
+  }
 });
 
 beforeEach(() => setLanguage("en"));

@@ -66,7 +66,7 @@ function DetectionResult({ fire, index, isSelected, onShowOnMap, selectedRef }) 
             [t("Observed"), formatDetectionObservedAt(fire, getLocale())],
             [t("Confidence"), formatConfidence(fire.confidence)],
             [t("Satellite"), fire.satellite || t("Unknown")],
-            ["FRP", formatFrp(fire.frp)],
+            ["FRP", formatFrp(fire.frp, getLocale())],
           ]}
         />
       </article>
@@ -119,9 +119,9 @@ function IncidentResult({
             [t("Last observed"), formatObservedAt(incident.last_detected_at, getLocale())],
             [t("Confidence"), formatConfidence(incident.confidence)],
             [t("Satellites"), formatIncidentSatellites(incident)],
-            [t("Total FRP"), formatFrp(incident.total_frp_mw)],
-            [t("Peak FRP"), formatFrp(incident.maximum_frp_mw)],
-            [t("Persistence"), formatDuration(incident.duration_hours)],
+            [t("Total FRP"), formatFrp(incident.total_frp_mw, getLocale())],
+            [t("Peak FRP"), formatFrp(incident.maximum_frp_mw, getLocale())],
+            [t("Persistence"), formatDuration(incident.duration_hours, getLocale())],
             [t("Trend"), formatTrend(incident.trend)],
             [
               t("Center"),
@@ -183,10 +183,6 @@ export function DataExplorer({
       onShowOnMap(selectedKey);
     }
   };
-
-  useEffect(() => {
-    selectedResultRef.current?.scrollIntoView?.({ block: "nearest" });
-  }, [pagination.page, selectedKey, selectedResultRef]);
 
   useEffect(() => {
     if (focusRequest > 0) {

@@ -344,21 +344,6 @@
     "es": "Páginas de registros",
     "gl": "Páxinas de rexistros"
   },
-  "thermal intensity": {
-    "en": "thermal intensity",
-    "es": "intensidad térmica",
-    "gl": "intensidade térmica"
-  },
-  "aggregate intensity": {
-    "en": "aggregate intensity",
-    "es": "intensidad agregada",
-    "gl": "intensidade agregada"
-  },
-  "detections near": {
-    "en": "detections near",
-    "es": "detecciones cerca de",
-    "gl": "deteccións preto de"
-  },
   "Low": {
     "en": "Low",
     "es": "Baja",
@@ -783,16 +768,6 @@
     "en": "Time",
     "es": "Hora",
     "gl": "Hora"
-  },
-  "Date": {
-    "en": "Date",
-    "es": "Fecha",
-    "gl": "Data"
-  },
-  "Time (UTC)": {
-    "en": "Time (UTC)",
-    "es": "Hora (UTC)",
-    "gl": "Hora (UTC)"
   },
   "Observed span": {
     "en": "Observed span",

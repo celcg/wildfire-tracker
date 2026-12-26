@@ -36,6 +36,13 @@ import { DataGuide } from "./DataGuide";
 import { MapControls } from "./MapControls";
 import { MapStatus } from "./MapStatus";
 
+// Opening a popup pans the map until it clears the zoom buttons and the return
+// button. The size limits in App.css (.leaflet-popup-content) match these values.
+const POPUP_PADDING = {
+  autoPanPaddingTopLeft: [10, 78],
+  autoPanPaddingBottomRight: [10, 76],
+};
+
 /**
  * Markers are the expensive part of this page. Memoization keeps them stable
  * while loading text, timestamps, or the explanatory disclosure changes.
@@ -77,7 +84,7 @@ const FireMarkers = memo(function FireMarkers({
           weight: isSelected ? 4 : 1.5,
         }}
       >
-        <Popup>
+        <Popup {...POPUP_PADDING}>
           <strong>{t(getIntensityTitle(fire.frp))}</strong>
           <dl className="detection-data">
             <div>
@@ -94,7 +101,7 @@ const FireMarkers = memo(function FireMarkers({
             </div>
             <div>
               <dt>FRP (MW)</dt>
-              <dd>{t(formatFrp(fire.frp))}</dd>
+              <dd>{t(formatFrp(fire.frp, getLocale()))}</dd>
             </div>
           </dl>
         </Popup>
@@ -141,7 +148,7 @@ const IncidentAreas = memo(function IncidentAreas({
               {incident.detection_count}
             </Tooltip>
           ) : null}
-          <Popup>
+          <Popup {...POPUP_PADDING}>
             <strong>{t(getIncidentTitle(incident.total_frp_mw))}</strong>
             <p className="incident-id">{incident.id}</p>
             <dl className="detection-data">
@@ -151,11 +158,11 @@ const IncidentAreas = memo(function IncidentAreas({
               </div>
               <div>
                 <dt>{t("Total FRP")}</dt>
-                <dd>{t(formatFrp(incident.total_frp_mw))}</dd>
+                <dd>{t(formatFrp(incident.total_frp_mw, getLocale()))}</dd>
               </div>
               <div>
                 <dt>{t("Peak FRP")}</dt>
-                <dd>{t(formatFrp(incident.maximum_frp_mw))}</dd>
+                <dd>{t(formatFrp(incident.maximum_frp_mw, getLocale()))}</dd>
               </div>
               <div>
                 <dt>{t("First observed")}</dt>
@@ -167,7 +174,7 @@ const IncidentAreas = memo(function IncidentAreas({
               </div>
               <div>
                 <dt>{t("Observed span")}</dt>
-                <dd>{t(formatDuration(incident.duration_hours))}</dd>
+                <dd>{t(formatDuration(incident.duration_hours, getLocale()))}</dd>
               </div>
               <div>
                 <dt>{t("Trend")}</dt>
@@ -197,7 +204,7 @@ function MapSelectionController({
 
   useEffect(() => {
     if (!selectedResult) {
-      return;
+      return undefined;
     }
 
     map.flyTo(
@@ -205,7 +212,16 @@ function MapSelectionController({
       Math.max(map.getZoom(), 9),
       { duration: 0.55 },
     );
-    layerInstances.current.get(selectedResult.key)?.openPopup();
+
+    // Leaflet pans to fit a popup, so that has to wait until the flight ends.
+    // A clicked record already has its popup open and only needs the update.
+    const showPopup = () => {
+      const layerInstance = layerInstances.current.get(selectedResult.key);
+      layerInstance?.openPopup();
+      layerInstance?.getPopup()?.update();
+    };
+    map.once("zoomend", showPopup);
+    return () => map.off("zoomend", showPopup);
   }, [layerInstances, map, navigationRequest, selectedResult]);
 
   return null;
