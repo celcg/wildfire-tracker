@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite --configLoader native",
     "build": "vite build --configLoader native",
-    "build:production": "node scripts/validateProductionEnv.js && vite build --configLoader native",
+    "build:production": "node scripts/validateProductionEnv.js && vite build --configLoader native && node scripts/copyGaliciaActivity.js",
     "lint": "oxlint src",
     "test": "npm run test:unit && npm run test:components",
     "test:unit": "node --test",
