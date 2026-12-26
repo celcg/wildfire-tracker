@@ -1,3 +1,4 @@
+import { setLanguage } from "../services/i18n";
 import axe from "axe-core";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -52,11 +53,11 @@ test("exposes every detection popup field and selects it by keyboard", async () 
     />,
   );
 
-  expect(screen.getByText("2026-09-23 at 09:15 UTC")).toBeVisible();
+  expect(screen.getByText("23 September 2026 at 09:15 UTC")).toBeVisible();
   expect(screen.getByText("High")).toBeVisible();
   expect(screen.getByText("NOAA-20")).toBeVisible();
   expect(screen.getByText("18.40 MW")).toBeVisible();
-  expect(screen.getAllByText("42.1234, -8.5432")).toHaveLength(2);
+  expect(screen.getByText("Coordinates (latitude, longitude): 42.1234, -8.5432")).toBeVisible();
 
   await user.tab();
   expect(screen.getByRole("button", { name: "Show on map" })).toHaveFocus();
@@ -169,3 +170,5 @@ test("primary loading, error, and result states have no axe violations", async (
   const results = await axe.run(container);
   expect(results.violations).toEqual([]);
 });
+
+beforeEach(() => setLanguage("en"));

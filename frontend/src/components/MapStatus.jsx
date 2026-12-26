@@ -1,10 +1,12 @@
+import { t, useLanguage } from "../services/i18n";
 import { getMapStatusText } from "../domain/dataStatePresentation";
 
 export function MapStatus({ isEmpty, layer, loading, observationWindow }) {
+  useLanguage();
   if (loading) {
     return (
       <p className="map-loading" role="status">
-        {getMapStatusText({ layer, loading, observationWindow })}
+        {t(getMapStatusText({ layer, loading, observationWindow }))}
       </p>
     );
   }
@@ -15,7 +17,9 @@ export function MapStatus({ isEmpty, layer, loading, observationWindow }) {
 
   return (
     <p className="empty-state" role="status">
-      {getMapStatusText({ layer, loading, observationWindow })}
+      {t(layer === "clusters"
+        ? "No possible fire clusters in this time window."
+        : "No satellite detections in this time window.")}
     </p>
   );
 }

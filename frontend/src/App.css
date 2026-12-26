@@ -148,9 +148,9 @@
 }
 .layer-switch button {
   padding: 8px 12px;
-  border-color: rgba(255, 148, 24, 0.08);
+  border-color: var(--line);
   color: var(--ink-muted);
-  background: rgba(255, 229, 214, 0.025);
+  background: var(--surface-raised);
 }
 .layer-switch button:hover:not(:disabled) {
   transform: translateY(-1px);
@@ -160,7 +160,7 @@
 }
 .layer-switch button.is-active {
   border-color: rgba(255, 148, 24, 0.5);
-  color: #ffe7c5;
+  color: var(--ink);
   background: var(--selected);
 }
 
@@ -190,7 +190,7 @@
   min-width: 150px;
   margin: 10px;
   padding: 9px 15px;
-  color: #fff7ef;
+  color: #2b1408;
   border-color: rgba(255, 188, 137, 0.5);
   background: var(--action);
 }
@@ -455,10 +455,10 @@ h2 {
   padding: 8px 13px;
   border-color: var(--line-strong);
   color: var(--ink);
-  background: rgba(255, 229, 214, 0.025);
+  background: var(--surface-raised);
 }
 .result-heading button:hover { transform: translateY(-1px); border-color: var(--focus); background: rgba(255, 148, 24, 0.08); }
-.result-heading button[aria-pressed="true"] { border-color: var(--ember); color: #ffd166; background: rgba(255, 77, 33, 0.12); }
+.result-heading button[aria-pressed="true"] { border-color: var(--ember); color: var(--focus); background: var(--selected); }
 .result-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 14px 0 0 51px; border-top: 1px solid var(--line); }
 .result-fields div { min-width: 0; padding: 10px 12px 0 0; }
 .result-fields dt { color: var(--ink-muted); font-size: 0.72rem; }
@@ -628,3 +628,49 @@ h2 {
     transition-duration: 0.01ms !important;
   }
 }
+/* Compact controls lead into the map; the record reads as a paper ledger. */
+.app-header { gap: 24px; }
+.brand-emblem { width: 46px; height: 58px; flex-basis: 46px; }
+.header-links a { min-height: 44px; display: inline-flex; align-items: center; }
+.map-frame { padding: 0; border: 0; border-radius: 4px; box-shadow: none; }
+.fire-map { border-radius: 4px; }
+.observation-toolbar { border-radius: 6px; background: #f1e2ca; }
+.data-explorer { --ink: #3e2518; --ink-muted: #735944; --surface: #f6ead7; --surface-raised: #eddbc0; --surface-cool: #f0d7b6; --line: #dbc6a9; --line-strong: #ad8966; --selected: #f4d6b1; --focus: #91401f; --ember: #a14320; padding: 0 28px 28px; background: #f1e2ca; border: 0; }
+.result-list { border-radius: 0; border-inline: 0; background: transparent; }
+.result-list > li.is-selected { box-shadow: none; outline: 1px solid #ad8966; outline-offset: -1px; }
+.result-heading button[aria-pressed="true"] { color: #773a20; }
+.data-explorer .result-heading button { background: #fff4e3; }
+.data-explorer .data-guide { margin-top: 24px; }
+@media (max-width: 680px) {
+  .app-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .brand { gap: 8px; min-width: 0; }
+  .brand strong { font-size: 1.15rem; }
+  .brand-emblem { width: 30px; height: 44px; flex-basis: 30px; }
+  .brand-mark { width: 24px; height: 32px; }
+  .header-links { gap: 12px; font-size: .85rem; }
+  .header-description { grid-column: 1 / -1; margin: 0; }
+  .observation-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .control-field { grid-column: 1; padding: 10px; }
+  .layer-switch { grid-column: 1 / -1; grid-row: 2; padding: 7px; }
+  .layer-switch button, .control-field select { min-height: 44px; }
+  .data-readout { grid-column: 1; grid-row: 3; padding: 10px; border-bottom: 0; }
+  .refresh-button { grid-column: 2; grid-row: 3; min-width: 100px; margin: 7px; padding-inline: 10px; }
+  .control-field { grid-column: 1 / -1; }
+  .map-heading { flex-direction: row; align-items: end; gap: 12px; margin-top: 18px; }
+  .map-heading h2 { font-size: 1.5rem; }
+  .source-badge { border-radius: 4px; padding: 7px; font-size: .68rem; flex-shrink: 0; }
+  .fire-map { height: 55vh; min-height: 340px; }
+  .data-explorer { padding: 0 16px 20px; margin-top: 32px; }
+  .result-list article { padding-inline: 0; }
+}
+
+.header-links .galicia-nav-action {
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 6px;
+  color: #2b1408;
+  background: #ff9b4a;
+  font-weight: 700;
+  text-decoration: none;
+}
+.header-links .galicia-nav-action:hover { background: #ffb36b; }

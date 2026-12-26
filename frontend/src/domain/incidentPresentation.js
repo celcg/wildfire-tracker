@@ -36,21 +36,6 @@ export function formatIncidentRange(levelIndex) {
     : lowerBound + "+ MW";
 }
 
-export function formatObservedAt(value) {
-  if (!value) {
-    return "Unknown";
-  }
-
-  return new Date(value).toLocaleString([], {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-    timeZoneName: "short",
-  });
-}
-
 export function formatDuration(hours) {
   const duration = Number(hours);
   if (!Number.isFinite(duration) || duration === 0) {

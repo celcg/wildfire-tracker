@@ -1,16 +1,17 @@
+import { getLocale, t, useLanguage } from "../services/i18n";
 import { useEffect, useMemo, useState } from "react";
 import {
   formatConfidence,
   formatCoordinates,
   formatDetectionObservedAt,
   formatFrp,
+  formatObservedAt,
   getFireKey,
   getIntensity,
 } from "../domain/firePresentation";
 import {
   formatDuration,
   formatIncidentSatellites,
-  formatObservedAt,
   formatTrend,
   getIncidentSeverity,
 } from "../domain/incidentPresentation";
@@ -20,12 +21,13 @@ import {
 } from "../domain/explorerPagination";
 
 function ResultFields({ fields }) {
+  useLanguage();
   return (
     <dl className="result-fields">
       {fields.map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
+        <div key={t(label)}>
+          <dt>{t(label)}</dt>
+          <dd>{t(value)}</dd>
         </div>
       ))}
     </dl>
@@ -33,6 +35,7 @@ function ResultFields({ fields }) {
 }
 
 function DetectionResult({ fire, index, isSelected, onShowOnMap, selectedRef }) {
+  useLanguage();
   const resultKey = getFireKey(fire);
   const intensity = getIntensity(fire.frp);
 
@@ -44,8 +47,11 @@ function DetectionResult({ fire, index, isSelected, onShowOnMap, selectedRef }) 
             {String(index + 1).padStart(2, "0")}
           </span>
           <div>
-            <h3>{intensity.name} thermal intensity</h3>
-            <p>{formatCoordinates(fire.latitude, fire.longitude)}</p>
+            <h3>{t(intensity.name)} {t("thermal intensity")}</h3>
+            <p>
+              {t("Coordinates (latitude, longitude)")}:{" "}
+              {t(formatCoordinates(fire.latitude, fire.longitude))}
+            </p>
           </div>
           <button
             aria-pressed={isSelected}
@@ -53,16 +59,15 @@ function DetectionResult({ fire, index, isSelected, onShowOnMap, selectedRef }) 
             ref={isSelected ? selectedRef : null}
             type="button"
           >
-            {isSelected ? "Show on map again" : "Show on map"}
+            {isSelected ? t("Show on map again") : t("Show on map")}
           </button>
         </div>
         <ResultFields
           fields={[
-            ["Observed", formatDetectionObservedAt(fire)],
-            ["Confidence", formatConfidence(fire.confidence)],
-            ["Satellite", fire.satellite || "Unknown"],
+            [t("Observed"), formatDetectionObservedAt(fire, getLocale())],
+            [t("Confidence"), formatConfidence(fire.confidence)],
+            [t("Satellite"), fire.satellite || t("Unknown")],
             ["FRP", formatFrp(fire.frp)],
-            ["Location", formatCoordinates(fire.latitude, fire.longitude)],
           ]}
         />
       </article>
@@ -77,6 +82,7 @@ function IncidentResult({
   onShowOnMap,
   selectedRef,
 }) {
+  useLanguage();
   const severity = getIncidentSeverity(incident.total_frp_mw);
 
   return (
@@ -87,9 +93,9 @@ function IncidentResult({
             {String(index + 1).padStart(2, "0")}
           </span>
           <div>
-            <h3>{severity.name} aggregate intensity</h3>
+            <h3>{t(severity.name)} {t("aggregate intensity")}</h3>
             <p>
-              {incident.detection_count} detections near{" "}
+              {incident.detection_count} {t("detections near")}{" "}
               {formatCoordinates(
                 incident.center?.latitude,
                 incident.center?.longitude,
@@ -102,21 +108,21 @@ function IncidentResult({
             ref={isSelected ? selectedRef : null}
             type="button"
           >
-            {isSelected ? "Show on map again" : "Show on map"}
+            {isSelected ? t("Show on map again") : t("Show on map")}
           </button>
         </div>
         <ResultFields
           fields={[
-            ["First observed", formatObservedAt(incident.first_detected_at)],
-            ["Last observed", formatObservedAt(incident.last_detected_at)],
-            ["Confidence", formatConfidence(incident.confidence)],
-            ["Satellites", formatIncidentSatellites(incident)],
-            ["Total FRP", formatFrp(incident.total_frp_mw)],
-            ["Peak FRP", formatFrp(incident.maximum_frp_mw)],
-            ["Persistence", formatDuration(incident.duration_hours)],
-            ["Trend", formatTrend(incident.trend)],
+            [t("First observed"), formatObservedAt(incident.first_detected_at, getLocale())],
+            [t("Last observed"), formatObservedAt(incident.last_detected_at, getLocale())],
+            [t("Confidence"), formatConfidence(incident.confidence)],
+            [t("Satellites"), formatIncidentSatellites(incident)],
+            [t("Total FRP"), formatFrp(incident.total_frp_mw)],
+            [t("Peak FRP"), formatFrp(incident.maximum_frp_mw)],
+            [t("Persistence"), formatDuration(incident.duration_hours)],
+            [t("Trend"), formatTrend(incident.trend)],
             [
-              "Center",
+              t("Center"),
               formatCoordinates(
                 incident.center?.latitude,
                 incident.center?.longitude,
@@ -138,6 +144,7 @@ export function DataExplorer({
   selectedKey,
   selectedResultRef,
 }) {
+  useLanguage();
   const showClusters = layer === "clusters";
   const results = showClusters ? incidents : fires;
   const scopeKey = `${layer}:${results.length}`;
@@ -196,15 +203,12 @@ export function DataExplorer({
       <header className="explorer-heading">
         <div>
           <h2 id="explorer-title">
-            {showClusters ? "Possible cluster records" : "Detection records"}
+            {showClusters ? t("Possible cluster records") : t("Detection records")}
           </h2>
-          <p>
-            Inspect the satellite observations behind the map without using
-            map controls.
-          </p>
+          <p>{t("Inspect the satellite observations behind the map without using map controls.")}</p>
         </div>
         <p className="result-count" aria-live="polite">
-          {results.length} {results.length === 1 ? "result" : "results"}
+          {results.length} {results.length === 1 ? t("result") : t("results")}
         </p>
       </header>
 
@@ -235,19 +239,16 @@ export function DataExplorer({
           </ol>
 
           {pagination.totalPages > 1 ? (
-            <nav className="pagination" aria-label="Record pages">
+            <nav className="pagination" aria-label={t("Record pages")}>
               <button
                 type="button"
                 disabled={pagination.page === 1}
                 onClick={() => changePage(pagination.page - 1)}
-              >
-                Previous
-              </button>
-              <p aria-live="polite">
-                Page <strong>{pagination.page}</strong> of {pagination.totalPages}
+              >{t("Previous")}</button>
+              <p aria-live="polite">{t("Page")}<strong>{pagination.page}</strong> {t("of")} {pagination.totalPages}
                 <small>
-                  Showing {pagination.startIndex + 1}–
-                  {pagination.startIndex + pagination.items.length} of{" "}
+                  {t("Showing")} {pagination.startIndex + 1}–
+                  {pagination.startIndex + pagination.items.length} {t("of")}{" "}
                   {pagination.totalItems}
                 </small>
               </p>
@@ -255,14 +256,12 @@ export function DataExplorer({
                 type="button"
                 disabled={pagination.page === pagination.totalPages}
                 onClick={() => changePage(pagination.page + 1)}
-              >
-                Next
-              </button>
+              >{t("Next")}</button>
             </nav>
           ) : null}
         </>
       ) : (
-        <p className="explorer-empty">No records are available to explore.</p>
+        <p className="explorer-empty">{t("No records are available to explore.")}</p>
       )}
     </section>
   );

@@ -1,0 +1,837 @@
+{
+  "© EuroGeographics para los límites administrativos": {
+    "en": "© EuroGeographics for the administrative boundaries",
+    "es": "© EuroGeographics para los límites administrativos",
+    "gl": "© EuroGeographics para os límites administrativos"
+  },
+  "Galicia": {
+    "en": "Galicia",
+    "es": "Galicia",
+    "gl": "Galicia"
+  },
+  "Iberian Peninsula": {
+    "en": "Iberian Peninsula",
+    "es": "Península ibérica",
+    "gl": "Península ibérica"
+  },
+  "Near-real-time VIIRS thermal detections. Satellite observations are not confirmed fires.": {
+    "en": "Near-real-time VIIRS thermal detections. Satellite observations are not confirmed fires.",
+    "es": "Detecciones térmicas VIIRS casi en tiempo real. Las observaciones por satélite no son incendios confirmados.",
+    "gl": "Deteccións térmicas VIIRS case en tempo real. As observacións por satélite non son incendios confirmados."
+  },
+  "Skip to data explorer": {
+    "en": "Skip to data explorer",
+    "es": "Saltar a los registros",
+    "gl": "Saltar aos rexistros"
+  },
+  "Observation controls": {
+    "en": "Observation controls",
+    "es": "Controles de observación",
+    "gl": "Controis de observación"
+  },
+  "Time window": {
+    "en": "Time window",
+    "es": "Período",
+    "gl": "Período"
+  },
+  "Map layer": {
+    "en": "Map layer",
+    "es": "Capa del mapa",
+    "gl": "Capa do mapa"
+  },
+  "Detections": {
+    "en": "Detections",
+    "es": "Detecciones",
+    "gl": "Deteccións"
+  },
+  "Possible clusters": {
+    "en": "Possible clusters",
+    "es": "Posibles focos",
+    "gl": "Posibles focos"
+  },
+  "Active detections": {
+    "en": "Active detections",
+    "es": "Detecciones activas",
+    "gl": "Deteccións activas"
+  },
+  "Last 24 hours": {
+    "en": "Last 24 hours",
+    "es": "Últimas 24 horas",
+    "gl": "Últimas 24 horas"
+  },
+  "Last 3 days": {
+    "en": "Last 3 days",
+    "es": "Últimos 3 días",
+    "gl": "Últimos 3 días"
+  },
+  "Last 5 days": {
+    "en": "Last 5 days",
+    "es": "Últimos 5 días",
+    "gl": "Últimos 5 días"
+  },
+  "Retrieved": {
+    "en": "Retrieved",
+    "es": "Consultado",
+    "gl": "Consultado"
+  },
+  "Refreshing": {
+    "en": "Refreshing",
+    "es": "Actualizando",
+    "gl": "Actualizando"
+  },
+  "Refresh data": {
+    "en": "Refresh data",
+    "es": "Actualizar datos",
+    "gl": "Actualizar datos"
+  },
+  "Updating": {
+    "en": "Updating",
+    "es": "Actualizando",
+    "gl": "Actualizando"
+  },
+  "Privacy": {
+    "en": "Privacy",
+    "es": "Privacidad",
+    "gl": "Privacidade"
+  },
+  "Privacy notice": {
+    "en": "Privacy notice",
+    "es": "Aviso de privacidad",
+    "gl": "Aviso de privacidade"
+  },
+  "No advertising cookies or behavioural analytics": {
+    "en": "No advertising cookies or behavioural analytics",
+    "es": "Sin cookies publicitarias ni análisis de comportamiento",
+    "gl": "Sen cookies publicitarias nin análise de comportamento"
+  },
+  "On this device": {
+    "en": "On this device",
+    "es": "En este dispositivo",
+    "gl": "Neste dispositivo"
+  },
+  "External services": {
+    "en": "External services",
+    "es": "Servicios externos",
+    "gl": "Servizos externos"
+  },
+  "Purpose and retention": {
+    "en": "Purpose and retention",
+    "es": "Finalidad y conservación",
+    "gl": "Finalidade e conservación"
+  },
+  "Delivers the web application.": {
+    "en": "Delivers the web application.",
+    "es": "Sirve la aplicación web.",
+    "gl": "Serve a aplicación web."
+  },
+  "Processes API requests.": {
+    "en": "Processes API requests.",
+    "es": "Procesa las solicitudes a la API.",
+    "gl": "Procesa as solicitudes á API."
+  },
+  "Keeps operational and security records.": {
+    "en": "Keeps operational and security records.",
+    "es": "Conserva registros operativos y de seguridad.",
+    "gl": "Conserva rexistros operativos e de seguridade."
+  },
+  "Provides the map tiles requested by your browser.": {
+    "en": "Provides the map tiles requested by your browser.",
+    "es": "Proporciona las teselas del mapa solicitadas por el navegador.",
+    "gl": "Proporciona as teselas do mapa solicitadas polo navegador."
+  },
+  "project maintainer's GitHub profile": {
+    "en": "project maintainer's GitHub profile",
+    "es": "perfil de GitHub de la persona responsable",
+    "gl": "perfil de GitHub da persoa responsable"
+  },
+  "Satellite observations, not confirmed fire reports.": {
+    "en": "Satellite observations, not confirmed fire reports.",
+    "es": "Observaciones por satélite, no partes de incendios confirmados.",
+    "gl": "Observacións por satélite, non partes de incendios confirmados."
+  },
+  "Data from NASA FIRMS / VIIRS ·": {
+    "en": "Data from NASA FIRMS / VIIRS ·",
+    "es": "Datos de NASA FIRMS / VIIRS ·",
+    "gl": "Datos de NASA FIRMS / VIIRS ·"
+  },
+  "Thermal detections": {
+    "en": "Thermal detections",
+    "es": "Detecciones térmicas",
+    "gl": "Deteccións térmicas"
+  },
+  "Possible fire areas": {
+    "en": "Possible fire areas",
+    "es": "Posibles áreas de incendio",
+    "gl": "Posibles áreas de incendio"
+  },
+  "Nearby observations linked into analytical groups.": {
+    "en": "Nearby observations linked into analytical groups.",
+    "es": "Observaciones cercanas enlazadas en grupos analíticos.",
+    "gl": "Observacións próximas enlazadas en grupos analíticos."
+  },
+  "Recent satellite observations across the Iberian Peninsula.": {
+    "en": "Recent satellite observations across the Iberian Peninsula.",
+    "es": "Observaciones recientes por satélite en la península ibérica.",
+    "gl": "Observacións recentes por satélite na península ibérica."
+  },
+  "Use the zoom controls or arrow keys to explore. Select a record below to locate it here. Press Escape to switch between the map and the selected record.": {
+    "en": "Use the zoom controls or arrow keys to explore. Select a record below to locate it here. Press Escape to switch between the map and the selected record.",
+    "es": "Usa el zoom o las flechas para explorar. Selecciona un registro para localizarlo. Pulsa Escape para alternar entre el mapa y el registro seleccionado.",
+    "gl": "Usa o zoom ou as frechas para explorar. Selecciona un rexistro para localizalo. Preme Escape para alternar entre o mapa e o rexistro seleccionado."
+  },
+  "Map of possible fire cluster observation envelopes": {
+    "en": "Map of possible fire cluster observation envelopes",
+    "es": "Mapa de envolventes de posibles focos",
+    "gl": "Mapa de envolventes de posibles focos"
+  },
+  "Map of satellite thermal detections": {
+    "en": "Map of satellite thermal detections",
+    "es": "Mapa de detecciones térmicas por satélite",
+    "gl": "Mapa de deteccións térmicas por satélite"
+  },
+  "Return to selected record": {
+    "en": "Return to selected record",
+    "es": "Volver al registro seleccionado",
+    "gl": "Volver ao rexistro seleccionado"
+  },
+  "Detection records": {
+    "en": "Detection records",
+    "es": "Registros de detecciones",
+    "gl": "Rexistros de deteccións"
+  },
+  "Possible cluster records": {
+    "en": "Possible cluster records",
+    "es": "Registros de posibles focos",
+    "gl": "Rexistros de posibles focos"
+  },
+  "Inspect the satellite observations behind the map without using map controls.": {
+    "en": "Inspect the satellite observations behind the map without using map controls.",
+    "es": "Consulta las observaciones del mapa sin usar sus controles.",
+    "gl": "Consulta as observacións do mapa sen usar os seus controis."
+  },
+  "No records are available to explore.": {
+    "en": "No records are available to explore.",
+    "es": "No hay registros disponibles.",
+    "gl": "Non hai rexistros dispoñibles."
+  },
+  "Show on map again": {
+    "en": "Show on map again",
+    "es": "Mostrar de nuevo en el mapa",
+    "gl": "Amosar de novo no mapa"
+  },
+  "Show on map": {
+    "en": "Show on map",
+    "es": "Mostrar en el mapa",
+    "gl": "Amosar no mapa"
+  },
+  "Observed": {
+    "en": "Observed",
+    "es": "Observado",
+    "gl": "Observado"
+  },
+  "Confidence": {
+    "en": "Confidence",
+    "es": "Confianza",
+    "gl": "Confianza"
+  },
+  "Satellite": {
+    "en": "Satellite",
+    "es": "Satélite",
+    "gl": "Satélite"
+  },
+  "Satellites": {
+    "en": "Satellites",
+    "es": "Satélites",
+    "gl": "Satélites"
+  },
+  "Unknown": {
+    "en": "Unknown",
+    "es": "Desconocido",
+    "gl": "Descoñecido"
+  },
+  "Coordinates (latitude, longitude)": {
+    "en": "Coordinates (latitude, longitude)",
+    "es": "Coordenadas (latitud, longitud)",
+    "gl": "Coordenadas (latitude, lonxitude)"
+  },
+  "Location unavailable": {
+    "en": "Location unavailable",
+    "es": "Ubicación no disponible",
+    "gl": "Localización non dispoñible"
+  },
+  "Awaiting sync": {
+    "en": "Awaiting sync",
+    "es": "Pendiente de sincronización",
+    "gl": "Pendente de sincronización"
+  },
+  "Location": {
+    "en": "Location",
+    "es": "Ubicación",
+    "gl": "Localización"
+  },
+  "First observed": {
+    "en": "First observed",
+    "es": "Primera observación",
+    "gl": "Primeira observación"
+  },
+  "Last observed": {
+    "en": "Last observed",
+    "es": "Última observación",
+    "gl": "Última observación"
+  },
+  "Total FRP": {
+    "en": "Total FRP",
+    "es": "FRP total",
+    "gl": "FRP total"
+  },
+  "Peak FRP": {
+    "en": "Peak FRP",
+    "es": "FRP máximo",
+    "gl": "FRP máximo"
+  },
+  "Persistence": {
+    "en": "Persistence",
+    "es": "Persistencia",
+    "gl": "Persistencia"
+  },
+  "Trend": {
+    "en": "Trend",
+    "es": "Tendencia",
+    "gl": "Tendencia"
+  },
+  "Center": {
+    "en": "Center",
+    "es": "Centro",
+    "gl": "Centro"
+  },
+  "Previous": {
+    "en": "Previous",
+    "es": "Anterior",
+    "gl": "Anterior"
+  },
+  "Next": {
+    "en": "Next",
+    "es": "Siguiente",
+    "gl": "Seguinte"
+  },
+  "Page": {
+    "en": "Page",
+    "es": "Página",
+    "gl": "Páxina"
+  },
+  "of": {
+    "en": "of",
+    "es": "de",
+    "gl": "de"
+  },
+  "Showing": {
+    "en": "Showing",
+    "es": "Mostrando",
+    "gl": "Amosando"
+  },
+  "result": {
+    "en": "result",
+    "es": "resultado",
+    "gl": "resultado"
+  },
+  "results": {
+    "en": "results",
+    "es": "resultados",
+    "gl": "resultados"
+  },
+  "Record pages": {
+    "en": "Record pages",
+    "es": "Páginas de registros",
+    "gl": "Páxinas de rexistros"
+  },
+  "thermal intensity": {
+    "en": "thermal intensity",
+    "es": "intensidad térmica",
+    "gl": "intensidade térmica"
+  },
+  "aggregate intensity": {
+    "en": "aggregate intensity",
+    "es": "intensidad agregada",
+    "gl": "intensidade agregada"
+  },
+  "detections near": {
+    "en": "detections near",
+    "es": "detecciones cerca de",
+    "gl": "deteccións preto de"
+  },
+  "Low": {
+    "en": "Low",
+    "es": "Baja",
+    "gl": "Baixa"
+  },
+  "Moderate": {
+    "en": "Moderate",
+    "es": "Moderada",
+    "gl": "Moderada"
+  },
+  "High": {
+    "en": "High",
+    "es": "Alta",
+    "gl": "Alta"
+  },
+  "Extreme": {
+    "en": "Extreme",
+    "es": "Extrema",
+    "gl": "Extrema"
+  },
+  "Nominal": {
+    "en": "Nominal",
+    "es": "Nominal",
+    "gl": "Nominal"
+  },
+  "Probabilidad de detección": {
+    "en": "Detection probability",
+    "es": "Probabilidad de detección",
+    "gl": "Probabilidade de detección"
+  },
+  "Temperatura máxima": {
+    "en": "Maximum temperature",
+    "es": "Temperatura máxima",
+    "gl": "Temperatura máxima"
+  },
+  "Previsión de hoy": {
+    "es": "Previsión de hoy",
+    "gl": "Previsión de hoxe",
+    "en": "Today's forecast"
+  },
+  "Previsión de mañana": {
+    "en": "Tomorrow’s forecast",
+    "es": "Previsión de mañana",
+    "gl": "Previsión de mañá"
+  },
+  "Actividad térmica observada": {
+    "en": "Observed thermal activity",
+    "es": "Actividad térmica observada",
+    "gl": "Actividade térmica observada"
+  },
+  "y previsión por celda": {
+    "en": "and forecast by cell",
+    "es": "y previsión por celda",
+    "gl": "e previsión por cela"
+  },
+  "Actividad observada": {
+    "en": "Observed activity",
+    "es": "Actividad observada",
+    "gl": "Actividade observada"
+  },
+  "Cargando el histórico…": {
+    "en": "Loading historical data…",
+    "es": "Cargando el histórico…",
+    "gl": "Cargando o histórico…"
+  },
+  "Histórico de actividad no disponible en esta instalación local": {
+    "en": "Activity history is unavailable in this local installation",
+    "es": "Histórico de actividad no disponible en esta instalación local",
+    "gl": "Histórico de actividade non dispoñible nesta instalación local"
+  },
+  "La previsión de mañana todavía no está disponible": {
+    "en": "Tomorrow’s forecast is not available yet",
+    "es": "La previsión de mañana todavía no está disponible",
+    "gl": "A previsión de mañá aínda non está dispoñible"
+  },
+  "Cargando la previsión…": {
+    "en": "Loading forecast…",
+    "es": "Cargando la previsión…",
+    "gl": "Cargando a previsión…"
+  },
+  " zonas del mapa (cuadrícula H3)": {
+    "es": " zonas del mapa (cuadrícula H3)",
+    "gl": " zonas do mapa (cuadrícula H3)",
+    "en": " map zones (H3 grid)"
+  },
+  "Modelo meteorológico ECMWF IFS": {
+    "es": "Modelo meteorológico ECMWF IFS",
+    "gl": "Modelo meteorolóxico ECMWF IFS",
+    "en": "ECMWF IFS weather model"
+  },
+  "Hora de inicio del cálculo": {
+    "es": "Hora de inicio del cálculo",
+    "gl": "Hora de inicio do cálculo",
+    "en": "Forecast model start time"
+  },
+  "La estimación de detecciones sigue en fase experimental.": {
+    "es": "La estimación de detecciones sigue en fase experimental.",
+    "gl": "A estimación de deteccións segue en fase experimental.",
+    "en": "The detection estimate is still experimental."
+  },
+  "Probabilidad experimental de alguna detección VIIRS por zona durante el día indicado.": {
+    "es": "Probabilidad experimental de alguna detección VIIRS por zona durante el día indicado.",
+    "gl": "Probabilidade experimental dalgunha detección VIIRS por zona durante o día indicado.",
+    "en": "Experimental probability of at least one VIIRS detection per zone on the selected day."
+  },
+  " celdas H3": {
+    "en": " H3 cells",
+    "es": " celdas H3",
+    "gl": " celas H3"
+  },
+  " por celda en Galicia": {
+    "en": " by cell in Galicia",
+    "es": " por celda en Galicia",
+    "gl": " por cela en Galicia"
+  },
+  "Escala de ": {
+    "en": "Scale: ",
+    "es": "Escala de ",
+    "gl": "Escala de "
+  },
+  "Capa del mapa": {
+    "en": "Map layer",
+    "es": "Capa del mapa",
+    "gl": "Capa do mapa"
+  },
+  "Temperatura máxima prevista por celda.": {
+    "en": "Forecast maximum temperature by cell.",
+    "es": "Temperatura máxima prevista por celda.",
+    "gl": "Temperatura máxima prevista por cela."
+  },
+  "Probabilidad experimental de alguna detección VIIRS por celda. La estimación usa pronóstico y calendario. Falta validar el modelo en invierno.": {
+    "en": "Experimental probability of a VIIRS detection by cell. The estimate uses weather forecasts and calendar data. The model still needs winter validation.",
+    "es": "Probabilidad experimental de alguna detección VIIRS por celda. La estimación usa pronóstico y calendario. Falta validar el modelo en invierno.",
+    "gl": "Probabilidade experimental dalgunha detección VIIRS por cela. A estimación usa prognóstico e calendario. Falta validar o modelo no inverno."
+  },
+  "La probabilidad de detección no está disponible: el modelo todavía no está validado para invierno.": {
+    "en": "Detection probability is unavailable: the model has not yet been validated for winter.",
+    "es": "La probabilidad de detección no está disponible: el modelo todavía no está validado para invierno.",
+    "gl": "A probabilidade de detección non está dispoñible: o modelo aínda non está validado para o inverno."
+  },
+  "Probabilidad máxima estimada": {
+    "en": "Maximum estimated probability",
+    "es": "Probabilidad máxima estimada",
+    "gl": "Probabilidade máxima estimada"
+  },
+  "Volver al mapa de la península": {
+    "en": "Back to the Iberian map",
+    "es": "Volver al mapa de la península",
+    "gl": "Volver ao mapa da península"
+  },
+  "Observaciones por satélite. No son partes de incendios confirmados.": {
+    "en": "Satellite observations. These are not confirmed fire reports.",
+    "es": "Observaciones por satélite. No son partes de incendios confirmados.",
+    "gl": "Observacións por satélite. Non son partes de incendios confirmados."
+  },
+  "Consulta por fecha": {
+    "en": "Browse by date",
+    "es": "Consulta por fecha",
+    "gl": "Consulta por data"
+  },
+  "Buscar por fecha": {
+    "en": "Search by date",
+    "es": "Buscar por fecha",
+    "gl": "Buscar por data"
+  },
+  "Buscar": {
+    "en": "Search",
+    "es": "Buscar",
+    "gl": "Buscar"
+  },
+  "Todo el histórico": {
+    "en": "All history",
+    "es": "Todo el histórico",
+    "gl": "Todo o histórico"
+  },
+  "Detecciones térmicas": {
+    "en": "Thermal detections",
+    "es": "Detecciones térmicas",
+    "gl": "Deteccións térmicas"
+  },
+  "Posibles focos": {
+    "en": "Possible clusters",
+    "es": "Posibles focos",
+    "gl": "Posibles focos"
+  },
+  "Detecciones por día": {
+    "en": "Detections per day",
+    "es": "Detecciones por día",
+    "gl": "Deteccións por día"
+  },
+  "Lapso medio observado": {
+    "en": "Mean observed span",
+    "es": "Lapso medio observado",
+    "gl": "Lapso medio observado"
+  },
+  "Sin datos": {
+    "en": "No data",
+    "es": "Sin datos",
+    "gl": "Sen datos"
+  },
+  "focos vistos en más de un instante": {
+    "es": "focos vistos en más de un instante",
+    "gl": "focos vistos en máis dun instante",
+    "en": "clusters observed more than once"
+  },
+  "Detecciones por provincia": {
+    "en": "Detections by province",
+    "es": "Detecciones por provincia",
+    "gl": "Deteccións por provincia"
+  },
+  "Mayor recuento: ": {
+    "en": "Highest count: ",
+    "es": "Mayor recuento: ",
+    "gl": "Maior reconto: "
+  },
+  "Sin detecciones asignadas": {
+    "en": "No assigned detections",
+    "es": "Sin detecciones asignadas",
+    "gl": "Sen deteccións asignadas"
+  },
+  "Cómo se calculan los indicadores": {
+    "en": "How indicators are calculated",
+    "es": "Cómo se calculan los indicadores",
+    "gl": "Como se calculan os indicadores"
+  },
+  "La fecha elegida queda fuera del histórico disponible.": {
+    "en": "The selected date falls outside the available history.",
+    "es": "La fecha elegida queda fuera del histórico disponible.",
+    "gl": "A data escollida queda fóra do histórico dispoñible."
+  },
+  "Detecciones VIIRS de confianza nominal o alta tras el filtrado de recurrencias del piloto. Las detecciones a hasta 2 km y 24 horas se enlazan en posibles focos dentro del período.": {
+    "en": "Nominal or high-confidence VIIRS detections after pilot recurrence filtering. Detections within 2 km and 24 hours are linked into possible clusters within the period.",
+    "es": "Detecciones VIIRS de confianza nominal o alta tras el filtrado de recurrencias del piloto. Las detecciones a hasta 2 km y 24 horas se enlazan en posibles focos dentro del período.",
+    "gl": "Deteccións VIIRS de confianza nominal ou alta tras o filtrado de recorrencias do piloto. As deteccións a ata 2 km e 24 horas enlázanse en posibles focos dentro do período."
+  },
+  "El lapso mide el tiempo entre la primera y la última detección del foco. La cobertura del satélite y los límites del período condicionan el valor. Las provincias usan los límites Eurostat/GISCO NUTS 2024.": {
+    "en": "The span measures time between the first and last cluster detections. Satellite coverage and period boundaries affect the value. Provinces use Eurostat/GISCO NUTS 2024 boundaries.",
+    "es": "El lapso mide el tiempo entre la primera y la última detección del foco. La cobertura del satélite y los límites del período condicionan el valor. Las provincias usan los límites Eurostat/GISCO NUTS 2024.",
+    "gl": "O lapso mide o tempo entre a primeira e a última detección do foco. A cobertura do satélite e os límites do período condicionan o valor. As provincias usan os límites Eurostat/GISCO NUTS 2024."
+  },
+  "Try again in": {
+    "en": "Try again in",
+    "es": "Vuelve a intentarlo en",
+    "gl": "Téntao de novo en"
+  },
+  "seconds.": {
+    "en": "seconds.",
+    "es": "segundos.",
+    "gl": "segundos."
+  },
+  "Request ID:": {
+    "en": "Request ID:",
+    "es": "ID de solicitud:",
+    "gl": "ID de solicitude:"
+  },
+  "You appear to be offline. Check your connection and try again.": {
+    "en": "You appear to be offline. Check your connection and try again.",
+    "es": "Parece que no hay conexión. Compruébala e inténtalo de nuevo.",
+    "gl": "Parece que non hai conexión. Compróbaa e téntao de novo."
+  },
+  "The request limit has been reached.": {
+    "en": "The request limit has been reached.",
+    "es": "Se ha alcanzado el límite de solicitudes.",
+    "gl": "Acadouse o límite de solicitudes."
+  },
+  "The satellite data service is temporarily unavailable.": {
+    "en": "The satellite data service is temporarily unavailable.",
+    "es": "El servicio de datos por satélite no está disponible temporalmente.",
+    "gl": "O servizo de datos por satélite non está dispoñible temporalmente."
+  },
+  "The service returned data that could not be safely displayed.": {
+    "en": "The service returned data that could not be safely displayed.",
+    "es": "El servicio devolvió datos que no se pueden mostrar de forma segura.",
+    "gl": "O servizo devolveu datos que non se poden amosar de forma segura."
+  },
+  "Abriendo la demo…": {
+    "es": "Abriendo la demo…",
+    "gl": "Abrindo a demostración…",
+    "en": "Opening the preview…"
+  },
+  "Wildfire Tracker map": {
+    "es": "Mapa de Wildfire Tracker",
+    "gl": "Mapa de Wildfire Tracker",
+    "en": "Wildfire Tracker map"
+  },
+  "Site": {
+    "es": "Sitio",
+    "gl": "Sitio",
+    "en": "Site"
+  },
+  "Source data age": {
+    "es": "Antigüedad de los datos",
+    "gl": "Antigüidade dos datos",
+    "en": "Source data age"
+  },
+  "NASA FIRMS is temporarily unavailable. Showing the last successful source update.": {
+    "es": "NASA FIRMS no está disponible temporalmente. Se muestra la última actualización disponible.",
+    "gl": "NASA FIRMS non está dispoñible temporalmente. Móstrase a última actualización dispoñible.",
+    "en": "NASA FIRMS is temporarily unavailable. Showing the last successful source update."
+  },
+  "Sin asignar": {
+    "es": "Sin asignar",
+    "gl": "Sen asignar",
+    "en": "Unassigned"
+  },
+  "Wildfire Tracker is a portfolio project with no accounts, forms, advertising cookies, or behavioural profiling.": {
+    "es": "Wildfire Tracker es un proyecto de portfolio sin cuentas, formularios, cookies publicitarias ni perfiles de comportamiento.",
+    "gl": "Wildfire Tracker é un proxecto de portfolio sen contas, formularios, cookies publicitarias nin perfís de comportamento.",
+    "en": "Wildfire Tracker is a portfolio project with no accounts, forms, advertising cookies, or behavioural profiling."
+  },
+  "Recent data is cached for up to two hours. An installation ID applies request limits without logging your IP address. Clearing this site's browser data removes it.": {
+    "es": "Los datos recientes se guardan en la caché durante un máximo de dos horas. Un identificador de instalación aplica límites de consultas sin registrar tu IP. Puedes borrarlo eliminando los datos del sitio en el navegador.",
+    "gl": "Os datos recentes gárdanse na caché durante un máximo de dúas horas. Un identificador de instalación aplica límites de consultas sen rexistrar o teu IP. Podes borralo eliminando os datos do sitio no navegador.",
+    "en": "Recent data is cached for up to two hours. An installation ID applies request limits without logging your IP address. Clearing this site's browser data removes it."
+  },
+  "Providers may receive technical metadata, including IP address, browser details and request time. Firebase App Check verifies requests from the published app.": {
+    "es": "Los proveedores pueden recibir metadatos técnicos como dirección IP, navegador y hora de consulta. Firebase App Check verifica las peticiones de la aplicación publicada.",
+    "gl": "Os provedores poden recibir metadatos técnicos como enderezo IP, navegador e hora da consulta. Firebase App Check verifica as peticións da aplicación publicada.",
+    "en": "Providers may receive technical metadata, including IP address, browser details and request time. Firebase App Check verifies requests from the published app."
+  },
+  "Logs support delivery, protection and diagnostics. They omit request bodies, coordinates, credentials and full upstream URLs. Google Cloud retention settings apply.": {
+    "es": "Los registros sirven para prestar, proteger y diagnosticar el servicio. Excluyen los cuerpos de las solicitudes, las coordenadas, las credenciales y las URL completas de los proveedores. Se aplica la retención de Google Cloud.",
+    "gl": "Os rexistros serven para prestar, protexer e diagnosticar o servizo. Exclúen os corpos das solicitudes, as coordenadas, as credenciais e os URL completos dos provedores. Aplícase a retención de Google Cloud.",
+    "en": "Logs support delivery, protection and diagnostics. They omit request bodies, coordinates, credentials and full upstream URLs. Google Cloud retention settings apply."
+  },
+  "For privacy questions, contact the maintainer via": {
+    "es": "Para consultas de privacidad, contacta con la responsable en",
+    "gl": "Para consultas de privacidade, contacta coa responsable en",
+    "en": "For privacy questions, contact the maintainer via"
+  },
+  "Do not post sensitive information in a public issue.": {
+    "es": "Evita publicar información sensible en una incidencia pública.",
+    "gl": "Evita publicar información sensible nunha incidencia pública.",
+    "en": "Do not post sensitive information in a public issue."
+  },
+  "Request ID": {
+    "es": "ID de solicitud",
+    "gl": "ID da solicitude",
+    "en": "Request ID"
+  },
+  "Try again in {seconds} seconds.": {
+    "es": "Vuelve a intentarlo en {seconds} segundos.",
+    "gl": "Téntao de novo en {seconds} segundos.",
+    "en": "Try again in {seconds} seconds."
+  },
+  "Navigation": {
+    "en": "Navigation",
+    "es": "Navegación",
+    "gl": "Navegación"
+  },
+  "Nearby detections can be grouped into a possible fire area. Every original point remains visible. Shaded envelopes add a 1 km margin around groups of at least two detections. Isolated observations remain points.": {
+    "en": "Nearby detections can be grouped into a possible fire area. Every original point remains visible. Shaded envelopes add a 1 km margin around groups of at least two detections. Isolated observations remain points.",
+    "es": "Las detecciones cercanas en espacio y tiempo pueden agruparse en un posible foco. Todos los puntos originales siguen visibles. El área sombreada añade un margen de 1 km a los grupos de al menos dos detecciones. Las observaciones aisladas siguen mostrándose como puntos.",
+    "gl": "As deteccións próximas no espazo e no tempo poden agruparse nun posible foco. Todos os puntos orixinais seguen visibles. A área sombreada engade unha marxe de 1 km aos grupos de polo menos dúas deteccións. As observacións illadas seguen amosándose como puntos."
+  },
+  "Fire Radiative Power estimates the rate at which a detection emits thermal energy. It is measured in megawatts (MW). Larger, warmer points indicate greater detected radiative power.": {
+    "en": "Fire Radiative Power estimates the rate at which a detection emits thermal energy. It is measured in megawatts (MW). Larger, warmer points indicate greater detected radiative power.",
+    "es": "La potencia radiativa del fuego (FRP) estima cuánta energía térmica emite por unidad de tiempo una detección. Se mide en megavatios (MW). Los puntos más grandes y de colores más cálidos indican una mayor potencia detectada.",
+    "gl": "A potencia radiativa do lume (FRP) estima canta enerxía térmica emite por unidade de tempo unha detección. Mídese en megawatts (MW). Os puntos máis grandes e de cores máis cálidas indican unha maior potencia detectada."
+  },
+  "NASA assigns a low, nominal, or high confidence category to indicate how likely the satellite signal is to be a real thermal anomaly rather than noise.": {
+    "en": "NASA assigns a low, nominal, or high confidence category to indicate how likely the satellite signal is to be a real thermal anomaly rather than noise.",
+    "es": "La NASA asigna un nivel de confianza bajo, nominal o alto para indicar hasta qué punto la señal del satélite puede corresponder a una anomalía térmica real o al ruido.",
+    "gl": "A NASA asigna un nivel de confianza baixo, nominal ou alto para indicar ata que punto o sinal do satélite pode corresponder a unha anomalía térmica real ou ao ruído."
+  },
+  "Acquisition time is the moment the satellite observed the location, displayed in Coordinated Universal Time (UTC).": {
+    "en": "Acquisition time is the moment the satellite observed the location, displayed in Coordinated Universal Time (UTC).",
+    "es": "La hora de adquisición indica cuándo observó el satélite esa ubicación. Se muestra en tiempo universal coordinado (UTC).",
+    "gl": "A hora de adquisición indica cando observou o satélite esa localización. Amósase en tempo universal coordinado (UTC)."
+  },
+  "Shaded envelopes, clusters, and trends are analytical indicators. They do not measure burned perimeters, confirm incidents, or forecast fires.": {
+    "en": "Shaded envelopes, clusters, and trends are analytical indicators. They do not measure burned perimeters, confirm incidents, or forecast fires.",
+    "es": "Las áreas sombreadas, las agrupaciones y las tendencias ayudan a interpretar las detecciones. No miden perímetros quemados, confirman incendios ni sirven como pronóstico.",
+    "gl": "As áreas sombreadas, as agrupacións e as tendencias axudan a interpretar as deteccións. Non miden perímetros queimados, confirman incendios nin serven como prognóstico."
+  },
+  "This scale describes satellite-measured thermal intensity. It is not an official emergency or wildfire severity classification.": {
+    "en": "This scale describes satellite-measured thermal intensity. It is not an official emergency or wildfire severity classification.",
+    "es": "Esta escala describe la intensidad térmica medida por satélite. La clasificación oficial de gravedad del incendio o la emergencia se determina por otros medios.",
+    "gl": "Esta escala describe a intensidade térmica medida por satélite. A clasificación oficial da gravidade do incendio ou da emerxencia determínase por outros medios."
+  },
+  "The shaded area helps interpret the detections. It does not show the measured perimeter of the burned area.": {
+    "en": "The shaded area helps interpret the detections. It does not show the measured perimeter of the burned area.",
+    "es": "El área sombreada ayuda a interpretar las detecciones. El perímetro de la superficie quemada requiere una medición independiente.",
+    "gl": "A área sombreada axuda a interpretar as deteccións. O perímetro da superficie queimada require unha medición independente."
+  },
+  "How to read the satellite data": {
+    "en": "How to read the satellite data",
+    "es": "Cómo leer los datos satelitales",
+    "gl": "Como ler os datos por satélite"
+  },
+  "Time": {
+    "en": "Time",
+    "es": "Hora",
+    "gl": "Hora"
+  },
+  "Date": {
+    "en": "Date",
+    "es": "Fecha",
+    "gl": "Data"
+  },
+  "Time (UTC)": {
+    "en": "Time (UTC)",
+    "es": "Hora (UTC)",
+    "gl": "Hora (UTC)"
+  },
+  "Observed span": {
+    "en": "Observed span",
+    "es": "Lapso observado",
+    "gl": "Lapso observado"
+  },
+  "Thermal intensity scale": {
+    "en": "Thermal intensity scale",
+    "es": "Escala de intensidad térmica",
+    "gl": "Escala de intensidade térmica"
+  },
+  "Cluster intensity scale": {
+    "en": "Cluster intensity scale",
+    "es": "Escala de intensidad de las agrupaciones",
+    "gl": "Escala de intensidade das agrupacións"
+  },
+  "FRP intensity": {
+    "en": "FRP intensity",
+    "es": "Intensidad FRP",
+    "gl": "Intensidade FRP"
+  },
+  "Aggregate FRP": {
+    "en": "Aggregate FRP",
+    "es": "FRP total",
+    "gl": "FRP total"
+  },
+  "Cluster overview": {
+    "en": "Cluster overview",
+    "es": "Resumen de agrupaciones",
+    "gl": "Resumo de agrupacións"
+  },
+  "Grouped detections": {
+    "en": "Grouped detections",
+    "es": "Detecciones agrupadas",
+    "gl": "Deteccións agrupadas"
+  },
+  "Highest aggregate FRP": {
+    "en": "Highest aggregate FRP",
+    "es": "Mayor FRP total",
+    "gl": "Maior FRP total"
+  },
+  "Active for 6+ hours": {
+    "en": "Active for 6+ hours",
+    "es": "Activos 6 h o más",
+    "gl": "Activos 6 h ou máis"
+  },
+  "Nearby observations are grouped into possible fire areas. The original points remain visible.": {
+    "en": "Nearby observations are grouped into possible fire areas. The original points remain visible.",
+    "es": "Las observaciones cercanas se agrupan en posibles áreas de incendio. Los puntos originales siguen visibles.",
+    "gl": "As observacións próximas agrúpanse en posibles áreas de incendio. Os puntos orixinais seguen visibles."
+  },
+  "No possible fire clusters in this time window.": {
+    "en": "No possible fire clusters in this time window.",
+    "es": "No hay posibles agrupaciones en este período.",
+    "gl": "Non hai posibles agrupacións neste período."
+  },
+  "No satellite detections in this time window.": {
+    "en": "No satellite detections in this time window.",
+    "es": "No hay detecciones satelitales en este período.",
+    "gl": "Non hai deteccións por satélite neste período."
+  },
+  "Updating possible clusters…": {
+    "en": "Updating possible clusters…",
+    "es": "Actualizando posibles agrupaciones…",
+    "gl": "Actualizando posibles agrupacións…"
+  },
+  "Updating detections…": {
+    "en": "Updating detections…",
+    "es": "Actualizando detecciones…",
+    "gl": "Actualizando deteccións…"
+  }
+}

@@ -1,3 +1,4 @@
+import { getLocale, t, useLanguage } from "../services/i18n";
 import { MAP_LAYERS, OBSERVATION_WINDOWS } from "../config/fireConfig";
 import { formatSyncTime } from "../domain/firePresentation";
 
@@ -12,10 +13,11 @@ export function ObservationToolbar({
   onRefresh,
   readoutLabel,
 }) {
+  useLanguage();
   return (
-    <section className="observation-toolbar" aria-label="Observation controls">
+    <section className="observation-toolbar" aria-label={t("Observation controls")}>
       <div className="control-field">
-        <label htmlFor="days">Time window</label>
+        <label htmlFor="days">{t("Time window")}</label>
         <select
           id="days"
           value={days}
@@ -24,13 +26,13 @@ export function ObservationToolbar({
         >
           {OBSERVATION_WINDOWS.map((window) => (
             <option value={window.days} key={window.days}>
-              {window.label}
+              {t(window.label)}
             </option>
           ))}
         </select>
       </div>
 
-      <div className="layer-switch" aria-label="Map layer">
+      <div className="layer-switch" aria-label={t("Map layer")}>
         {MAP_LAYERS.map((option) => (
           <button
             type="button"
@@ -40,15 +42,15 @@ export function ObservationToolbar({
             onClick={() => onLayerChange(option.id)}
             key={option.id}
           >
-            {option.label}
+            {t(option.label)}
           </button>
         ))}
       </div>
 
       <div className="data-readout" aria-live="polite">
         <strong>{activeCount}</strong>
-        <span>{loading ? `Updating ${readoutLabel}` : readoutLabel}</span>
-        <small>Retrieved {formatSyncTime(lastUpdated)}</small>
+        <span>{loading ? `${t("Updating")} ${t(readoutLabel)}` : t(readoutLabel)}</span>
+        <small>{t("Retrieved")} {t(formatSyncTime(lastUpdated, getLocale()))}</small>
       </div>
 
       <button
@@ -60,7 +62,7 @@ export function ObservationToolbar({
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5" />
         </svg>
-        {loading ? "Refreshing" : "Refresh data"}
+        {loading ? t("Refreshing") : t("Refresh data")}
       </button>
     </section>
   );

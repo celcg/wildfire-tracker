@@ -32,9 +32,15 @@ export function getIntensity(frp) {
  * NASA encodes acquisition time as HHMM and may omit leading zeroes in JSON.
  * UTC is explicit because showing a local-looking time would be ambiguous.
  */
+function acquisitionClock(value) {
+  if (!/^\d{1,4}$/.test(String(value ?? ""))) return null;
+  const digits = String(value).padStart(4, "0");
+  return digits.slice(0, 2) + ":" + digits.slice(2);
+}
+
 export function formatAcquisitionTime(value) {
-  const digits = String(value ?? "").padStart(4, "0");
-  return digits.slice(0, 2) + ":" + digits.slice(2, 4) + " UTC";
+  const clock = acquisitionClock(value);
+  return clock ? clock + " UTC" : "Unknown";
 }
 
 export function formatConfidence(value) {
@@ -76,16 +82,36 @@ export function formatCoordinates(latitude, longitude) {
   return `${parsedLatitude.toFixed(4)}, ${parsedLongitude.toFixed(4)}`;
 }
 
-export function formatDetectionObservedAt(fire) {
-  return `${fire.acq_date} at ${formatAcquisitionTime(fire.acq_time)}`;
+export function formatObservedAt(value, locale = "en-GB") {
+  if (!value) return "Unknown";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Unknown";
+  // Some browser builds fall back to Spanish for Galician date formatting.
+  if (locale === "gl-ES") {
+    const months = [
+      "xaneiro", "febreiro", "marzo", "abril", "maio", "xuño",
+      "xullo", "agosto", "setembro", "outubro", "novembro", "decembro",
+    ];
+    return `${date.getUTCDate()} de ${months[date.getUTCMonth()]} de ${date.getUTCFullYear()}, ${date.toISOString().slice(11, 16)} UTC`;
+  }
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "UTC",
+  }).format(date) + " UTC";
 }
 
-export function formatSyncTime(timestamp) {
+export function formatDetectionObservedAt(fire, locale) {
+  const clock = acquisitionClock(fire.acq_time);
+  return formatObservedAt(clock && `${fire.acq_date}T${clock}:00Z`, locale);
+}
+
+export function formatSyncTime(timestamp, locale) {
   if (!timestamp) {
     return "Awaiting sync";
   }
 
-  return new Date(timestamp).toLocaleTimeString([], {
+  return new Date(timestamp).toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
   });

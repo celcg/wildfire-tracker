@@ -1,19 +1,16 @@
-import { lazy, StrictMode, Suspense } from 'react'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/barlow/latin-400.css'
 import '@fontsource/barlow/latin-500.css'
 import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow/latin-700.css'
 import './index.css'
-import App from './App.jsx'
+import { WildfireRouter } from './WildfireRouter.jsx'
 
-const isRiskDemo = import.meta.env.DEV && window.location.pathname === '/risk-demo'
-const RiskDemo = isRiskDemo
-  ? lazy(() => import('./components/RiskDemo.jsx').then(({ RiskDemo }) => ({ default: RiskDemo })))
-  : null
+const root = document.getElementById('root')
 
-createRoot(document.getElementById('root')).render(
+createRoot(root).render(
   <StrictMode>
-    {RiskDemo ? <Suspense fallback={<p role="status">Abriendo la demo…</p>}><RiskDemo /></Suspense> : <App />}
+    <WildfireRouter root={root} />
   </StrictMode>,
 )

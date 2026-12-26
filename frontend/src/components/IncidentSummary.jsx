@@ -1,6 +1,8 @@
+import { t, useLanguage } from "../services/i18n";
 import { formatFrp } from "../domain/firePresentation";
 
 export function IncidentSummary({ collection }) {
+  useLanguage();
   if (!collection) {
     return null;
   }
@@ -16,27 +18,25 @@ export function IncidentSummary({ collection }) {
   ).length;
 
   return (
-    <section className="incident-summary" aria-label="Cluster overview">
+    <section className="incident-summary" aria-label={t("Cluster overview")}>
       <p>
-        Nearby observations are linked by possible affected-area envelopes;
-        every source detection remains visible. These are analytical groups,
-        not measured burned perimeters or confirmed incidents.
+        {t("Nearby observations are grouped into possible fire areas. The original points remain visible.")}
       </p>
       <dl>
         <div>
-          <dt>Possible clusters</dt>
+          <dt>{t("Possible clusters")}</dt>
           <dd>{collection.incident_count}</dd>
         </div>
         <div>
-          <dt>Grouped detections</dt>
+          <dt>{t("Grouped detections")}</dt>
           <dd>{groupedDetections}</dd>
         </div>
         <div>
-          <dt>Highest aggregate FRP</dt>
+          <dt>{t("Highest aggregate FRP")}</dt>
           <dd>{strongest ? formatFrp(strongest.total_frp_mw) : "—"}</dd>
         </div>
         <div>
-          <dt>Active for 6+ hours</dt>
+          <dt>{t("Active for 6+ hours")}</dt>
           <dd>{persistentCount}</dd>
         </div>
       </dl>

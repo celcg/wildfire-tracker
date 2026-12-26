@@ -1,3 +1,4 @@
+import { t, useLanguage } from "./services/i18n";
 import { useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import "./App.css";
@@ -7,6 +8,7 @@ import { DataErrorNotice } from "./components/DataErrorNotice";
 import { FireMap } from "./components/FireMap";
 import { IncidentSummary } from "./components/IncidentSummary";
 import { ObservationToolbar } from "./components/ObservationToolbar";
+import { openPrivacyNotice } from "./services/privacyNavigation";
 import { PrivacyNotice } from "./components/PrivacyNotice";
 import { StaleDataNotice } from "./components/StaleDataNotice";
 import {
@@ -19,7 +21,8 @@ import { refreshAllLayers } from "./services/refreshAllLayers";
 
 const EMPTY_INCIDENTS = [];
 
-function App() {
+function App({ onNavigate }) {
+  useLanguage();
   const [days, setDays] = useState(DEFAULT_OBSERVATION_DAYS);
   const [layer, setLayer] = useState("detections");
   const [refreshingAll, setRefreshingAll] = useState(false);
@@ -102,10 +105,8 @@ function App() {
 
   return (
     <main className="app-shell">
-      <a className="skip-link" href="#data-explorer">
-        Skip to data explorer
-      </a>
-      <AppHeader />
+      <a className="skip-link" href="#data-explorer">{t("Skip to data explorer")}</a>
+      <AppHeader onNavigate={onNavigate} />
 
       <ObservationToolbar
         days={days}
@@ -116,7 +117,7 @@ function App() {
         onDaysChange={handleDaysChange}
         onLayerChange={handleLayerChange}
         onRefresh={handleRefresh}
-        readoutLabel={showClusters ? "Possible clusters" : "Active detections"}
+        readoutLabel={showClusters ? t("Possible clusters") : t("Active detections")}
       />
 
       {activeError ? (
@@ -163,9 +164,8 @@ function App() {
       <PrivacyNotice />
 
       <footer className="site-footer">
-        <span>Satellite observations, not confirmed fire reports.</span>
-        <span>
-          Data from NASA FIRMS / VIIRS · <a href="#privacy">Privacy</a>
+        <span>{t("Satellite observations, not confirmed fire reports.")}</span>
+        <span>{t("Data from NASA FIRMS / VIIRS ·")}<a href="#privacy" onClick={openPrivacyNotice}>{t("Privacy")}</a>
         </span>
       </footer>
     </main>

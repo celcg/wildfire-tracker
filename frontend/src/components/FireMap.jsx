@@ -1,3 +1,4 @@
+import { getLocale, t, useLanguage } from "../services/i18n";
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import {
   CircleMarker,
@@ -17,6 +18,7 @@ import {
   formatAcquisitionTime,
   formatConfidence,
   formatFrp,
+  formatObservedAt,
   getFireKey,
   getIntensity,
   getIntensityRange,
@@ -24,7 +26,6 @@ import {
 import {
   formatDuration,
   formatIncidentRange,
-  formatObservedAt,
   formatTrend,
   getIncidentSeverity,
   hasClusterArea,
@@ -44,6 +45,7 @@ const FireMarkers = memo(function FireMarkers({
   selectionKeys,
   selectedKey,
 }) {
+  useLanguage();
   return fires.map((fire) => {
     const fireKey = getFireKey(fire);
     const selectionKey = selectionKeys?.get(fireKey) ?? fireKey;
@@ -76,15 +78,15 @@ const FireMarkers = memo(function FireMarkers({
           <strong>{intensity.name} thermal intensity</strong>
           <dl className="detection-data">
             <div>
-              <dt>Date</dt>
+              <dt>{t("Date")}</dt>
               <dd>{fire.acq_date}</dd>
             </div>
             <div>
-              <dt>Time (UTC)</dt>
-              <dd>{formatAcquisitionTime(fire.acq_time)}</dd>
+              <dt>{t("Time (UTC)")}</dt>
+              <dd>{t(formatAcquisitionTime(fire.acq_time))}</dd>
             </div>
             <div>
-              <dt>Satellite</dt>
+              <dt>{t("Satellite")}</dt>
               <dd>{fire.satellite}</dd>
             </div>
             <div>
@@ -108,6 +110,7 @@ const IncidentAreas = memo(function IncidentAreas({
   registerLayer,
   selectedKey,
 }) {
+  useLanguage();
   return incidents
     .filter(hasClusterArea)
     .map((incident) => {
@@ -144,41 +147,40 @@ const IncidentAreas = memo(function IncidentAreas({
             <p className="incident-id">{incident.id}</p>
             <dl className="detection-data">
               <div>
-                <dt>Detections</dt>
+                <dt>{t("Detections")}</dt>
                 <dd>{incident.detection_count}</dd>
               </div>
               <div>
-                <dt>Total FRP</dt>
+                <dt>{t("Total FRP")}</dt>
                 <dd>{formatFrp(incident.total_frp_mw)}</dd>
               </div>
               <div>
-                <dt>Peak FRP</dt>
+                <dt>{t("Peak FRP")}</dt>
                 <dd>{formatFrp(incident.maximum_frp_mw)}</dd>
               </div>
               <div>
-                <dt>First observed</dt>
-                <dd>{formatObservedAt(incident.first_detected_at)}</dd>
+                <dt>{t("First observed")}</dt>
+                <dd>{t(formatObservedAt(incident.first_detected_at, getLocale()))}</dd>
               </div>
               <div>
-                <dt>Last observed</dt>
-                <dd>{formatObservedAt(incident.last_detected_at)}</dd>
+                <dt>{t("Last observed")}</dt>
+                <dd>{t(formatObservedAt(incident.last_detected_at, getLocale()))}</dd>
               </div>
               <div>
-                <dt>Observed span</dt>
+                <dt>{t("Observed span")}</dt>
                 <dd>{formatDuration(incident.duration_hours)}</dd>
               </div>
               <div>
-                <dt>Trend</dt>
+                <dt>{t("Trend")}</dt>
                 <dd>{formatTrend(incident.trend)}</dd>
               </div>
               <div>
-                <dt>Confidence</dt>
+                <dt>{t("Confidence")}</dt>
                 <dd>{formatConfidence(incident.confidence)}</dd>
               </div>
             </dl>
             <p className="incident-note">
-              The shaded envelope is analytical context, not a measured burned
-              perimeter.
+              {t("The shaded area helps interpret the detections. It does not show the measured perimeter of the burned area.")}
             </p>
           </Popup>
         </Polygon>
@@ -191,6 +193,7 @@ function MapSelectionController({
   layerInstances,
   navigationRequest,
 }) {
+  useLanguage();
   const map = useMap();
 
   useEffect(() => {
@@ -210,9 +213,10 @@ function MapSelectionController({
 }
 
 function DetectionLegend() {
+  useLanguage();
   return (
-    <div className="intensity-key" aria-label="Thermal intensity scale">
-      <span className="key-title">FRP intensity</span>
+    <div className="intensity-key" aria-label={t("Thermal intensity scale")}>
+      <span className="key-title">{t("FRP intensity")}</span>
       {INTENSITY_LEVELS.map((level, index) => (
         <span className="key-level" key={level.name}>
           <i
@@ -222,7 +226,7 @@ function DetectionLegend() {
               "--marker-size": level.radius * 1.25 + "px",
             }}
           />
-          <b>{level.name}</b>
+          <b>{t(level.name)}</b>
           <small>{getIntensityRange(index)}</small>
         </span>
       ))}
@@ -231,9 +235,10 @@ function DetectionLegend() {
 }
 
 function IncidentLegend() {
+  useLanguage();
   return (
-    <div className="intensity-key" aria-label="Cluster intensity scale">
-      <span className="key-title">Aggregate FRP</span>
+    <div className="intensity-key" aria-label={t("Cluster intensity scale")}>
+      <span className="key-title">{t("Aggregate FRP")}</span>
       {INCIDENT_SEVERITY_LEVELS.map((level, index) => (
         <span className="key-level" key={level.name}>
           <i
@@ -243,7 +248,7 @@ function IncidentLegend() {
               "--marker-size": 13 + index * 2 + "px",
             }}
           />
-          <b>{level.name}</b>
+          <b>{t(level.name)}</b>
           <small>{formatIncidentRange(index)}</small>
         </span>
       ))}
@@ -264,6 +269,7 @@ export function FireMap({
   observationWindow,
   selectedKey,
 }) {
+  useLanguage();
   const showClusters = layer === "clusters";
   const layerInstances = useRef(new Map());
   const isEmpty =
@@ -344,12 +350,12 @@ export function FireMap({
       <div className="map-heading">
         <div>
           <h2 id="map-title">
-            {showClusters ? "Possible fire areas" : "Thermal detections"}
+            {showClusters ? t("Possible fire areas") : t("Thermal detections")}
           </h2>
           <p>
             {showClusters
-              ? "Nearby observations linked into analytical groups."
-              : "Recent satellite observations across the Iberian Peninsula."}
+              ? t("Nearby observations linked into analytical groups.")
+              : t("Recent satellite observations across the Iberian Peninsula.")}
           </p>
         </div>
         <div className="source-badge">
@@ -358,19 +364,15 @@ export function FireMap({
         </div>
       </div>
 
-      <p className="map-instructions" id="map-instructions">
-        Use the zoom controls or arrow keys to explore. Select a record below to
-        locate it here. Press Escape to switch between the map and the selected
-        record.
-      </p>
+      <p className="map-instructions" id="map-instructions">{t("Use the zoom controls or arrow keys to explore. Select a record below to locate it here. Press Escape to switch between the map and the selected record.")}</p>
 
       <div
         className="map-frame"
         aria-describedby="map-instructions"
         aria-label={
           showClusters
-            ? "Map of possible fire cluster observation envelopes"
-            : "Map of satellite thermal detections"
+            ? t("Map of possible fire cluster observation envelopes")
+            : t("Map of satellite thermal detections")
         }
         onKeyDown={handleMapKeyDown}
         ref={mapFocusRef}
@@ -390,9 +392,7 @@ export function FireMap({
             className="return-to-result"
             onClick={onReturnToResult}
             type="button"
-          >
-            Return to selected record
-          </button>
+          >{t("Return to selected record")}</button>
         ) : null}
         <MapContainer
           className="fire-map"

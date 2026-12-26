@@ -1,3 +1,6 @@
+import { GALICIA_AVAILABLE, GALICIA_PATH } from "../config/galiciaPreview.js";
+import { LanguageSelector } from "./LanguageSelector";
+import { t, useLanguage } from "../services/i18n";
 function FlameMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 180 220" aria-hidden="true">
@@ -13,42 +16,25 @@ function FlameMark() {
   );
 }
 
-function openPrivacyNotice(event) {
-  const notice = document.getElementById("privacy");
-  if (!notice) {
-    return;
-  }
-
-  event.preventDefault();
-  notice.open = true;
-  window.history.replaceState(null, "", "#privacy");
-  notice.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  notice.querySelector("summary")?.focus({ preventScroll: true });
-}
-
-export function AppHeader() {
+export function AppHeader({ onNavigate }) {
+  useLanguage();
   return (
     <header className="app-header">
-      <a className="brand" href="#map-title" aria-label="Wildfire Tracker map">
+      <a className="brand" href="#map-title" aria-label={t("Wildfire Tracker map")}>
         <span className="brand-emblem" aria-hidden="true">
           <FlameMark />
         </span>
         <span>
           <strong>Wildfire Tracker</strong>
-          <small>Iberian Peninsula</small>
+          <small>{t("Iberian Peninsula")}</small>
         </span>
       </a>
 
-      <p className="header-description">
-        Near-real-time VIIRS thermal detections. Satellite observations are not
-        confirmed fires.
-      </p>
+      <p className="header-description">{t("Near-real-time VIIRS thermal detections. Satellite observations are not confirmed fires.")}</p>
 
-      <nav className="header-links" aria-label="Site">
-        {import.meta.env.DEV && <a href="/risk-demo">Galicia</a>}
-        <a className="privacy-link" href="#privacy" onClick={openPrivacyNotice}>
-          Privacy
-        </a>
+      <nav className="header-links" aria-label={t("Site")}>
+        {GALICIA_AVAILABLE && <a className="galicia-nav-action" href={GALICIA_PATH} onClick={onNavigate}>{t("Galicia")}</a>}
+        <LanguageSelector />
       </nav>
     </header>
   );

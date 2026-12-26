@@ -1,7 +1,9 @@
+import { t, useLanguage } from "../services/i18n";
 import { useEffect, useState } from "react";
 import { getErrorMessage } from "../domain/dataStatePresentation";
 
 export function DataErrorNotice({ error }) {
+  useLanguage();
   const [secondsRemaining, setSecondsRemaining] = useState(
     error.retryAfterSeconds,
   );
@@ -22,11 +24,11 @@ export function DataErrorNotice({ error }) {
     <div className="error" role="alert">
       <span aria-hidden="true">!</span>
       <div>
-        <p>{getErrorMessage(error.kind)}</p>
+        <p>{t(getErrorMessage(error.kind))}</p>
         {Number.isFinite(secondsRemaining) && secondsRemaining > 0 ? (
-          <p>Try again in {secondsRemaining} seconds.</p>
+          <p>{t("Try again in {seconds} seconds.").replace("{seconds}", secondsRemaining)}</p>
         ) : null}
-        {error.requestId ? <small>Request ID: {error.requestId}</small> : null}
+        {error.requestId ? <small>{t("Request ID")}: {error.requestId}</small> : null}
       </div>
     </div>
   );

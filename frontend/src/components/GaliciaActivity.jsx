@@ -1,13 +1,15 @@
+import { getLocale, t, useLanguage } from "../services/i18n";
 import { useState } from "react";
 
-const count = new Intl.NumberFormat("es-ES");
-const average = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
-const dateFormat = new Intl.DateTimeFormat("es-ES", {
-  dateStyle: "long", timeZone: "UTC",
-});
 const utcDate = (day) => new Date(day + "T00:00:00Z");
 
 export function GaliciaActivity({ overall, days }) {
+  useLanguage();
+  const locale = getLocale();
+  const count = new Intl.NumberFormat(locale);
+  const average = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
+  const list = new Intl.ListFormat(locale);
   const [day, setDay] = useState("");
   const period = day ? days[day] : overall;
   const ranked = [...(period?.provinces ?? [])].sort((a, b) => b.detections - a.detections);
@@ -19,42 +21,40 @@ export function GaliciaActivity({ overall, days }) {
     <section className="galicia-activity" aria-labelledby="activity-title">
       <header className="galicia-section-head">
         <div>
-          <h2 id="activity-title">Actividad observada</h2>
-          <p>VIIRS S-NPP · {day ? "Consulta por fecha" :
+          <h2 id="activity-title">{t("Actividad observada")}</h2>
+          <p>VIIRS S-NPP · {day ? t("Consulta por fecha") :
             dateFormat.formatRange(utcDate(overall.start), utcDate(overall.end))}</p>
         </div>
         <form className="galicia-calendar" onSubmit={(event) => {
           event.preventDefault();
           setDay(new FormData(event.currentTarget).get("date"));
         }}>
-          <label className="galicia-control">
-            Buscar por fecha
-            <input type="date" name="date" min={overall.start} max={overall.end} required />
+          <label className="galicia-control">{t("Buscar por fecha")}<input type="date" name="date" min={overall.start} max={overall.end} required />
           </label>
-          <button type="submit">Buscar</button>
-          {day && <button type="reset" onClick={() => setDay("")}>Todo el histórico</button>}
+          <button type="submit">{t("Buscar")}</button>
+          {day && <button type="reset" onClick={() => setDay("")}>{t("Todo el histórico")}</button>}
         </form>
       </header>
 
       {period ? <>
         <dl className="galicia-metrics">
-          <div><dt>Detecciones térmicas</dt><dd>{count.format(period.detections)}</dd></div>
-          <div><dt>Posibles focos</dt><dd>{count.format(period.clusters)}</dd></div>
-          {!day && <div><dt>Detecciones por día</dt><dd>{average.format(period.detections_per_day)}</dd></div>}
+          <div><dt>{t("Detecciones térmicas")}</dt><dd>{count.format(period.detections)}</dd></div>
+          <div><dt>{t("Posibles focos")}</dt><dd>{count.format(period.clusters)}</dd></div>
+          {!day && <div><dt>{t("Detecciones por día")}</dt><dd>{average.format(period.detections_per_day)}</dd></div>}
           <div>
-            <dt>Lapso medio observado</dt>
-            <dd>{period.mean_span_hours == null ? "Sin datos" : average.format(period.mean_span_hours) + " h"}</dd>
-            <small>{count.format(period.clusters_with_span)} focos vistos en más de un instante</small>
+            <dt>{t("Lapso medio observado")}</dt>
+            <dd>{period.mean_span_hours == null ? t("Sin datos") : average.format(period.mean_span_hours) + " h"}</dd>
+            <small>{count.format(period.clusters_with_span)} {t("focos vistos en más de un instante")}</small>
           </div>
         </dl>
 
         <div>
-          <h3>Detecciones por provincia</h3>
-          <p>{leading.length ? "Mayor recuento: " + leading.map(({ name }) => name).join(" y ") : "Sin detecciones asignadas"}</p>
+          <h3>{t("Detecciones por provincia")}</h3>
+          <p>{leading.length ? t("Mayor recuento: ") + list.format(leading.map(({ name }) => name)) : t("Sin detecciones asignadas")}</p>
           <ul className="galicia-ranking">
             {ranked.filter(({ name, detections }) => name !== "Sin asignar" || detections > 0).map(({ name, detections }) => (
               <li key={name}>
-                <span>{name}</span><strong>{count.format(detections)}</strong>
+                <span>{t(name)}</span><strong>{count.format(detections)}</strong>
                 <span aria-hidden="true" className="galicia-ranking-track">
                   <i style={{ width: (detections / Math.max(1, ranked[0]?.detections ?? 0) * 100) + "%" }} />
                 </span>
@@ -62,12 +62,12 @@ export function GaliciaActivity({ overall, days }) {
             ))}
           </ul>
         </div>
-      </> : <p role="status">La fecha elegida queda fuera del histórico disponible.</p>}
+      </> : <p role="status">{t("La fecha elegida queda fuera del histórico disponible.")}</p>}
 
       <details className="galicia-details">
-        <summary>Cómo se calculan los indicadores</summary>
-        <p>Detecciones VIIRS de confianza nominal o alta tras el filtrado de recurrencias del piloto. Las detecciones a hasta 2 km y 24 horas se enlazan en posibles focos dentro del período.</p>
-        <p>El lapso mide el tiempo entre la primera y la última detección del foco. La cobertura del satélite y los límites del período condicionan el valor. Las provincias usan los límites Eurostat/GISCO NUTS 2024.</p>
+        <summary>{t("Cómo se calculan los indicadores")}</summary>
+        <p>{t("Detecciones VIIRS de confianza nominal o alta tras el filtrado de recurrencias del piloto. Las detecciones a hasta 2 km y 24 horas se enlazan en posibles focos dentro del período.")}</p>
+        <p>{t("El lapso mide el tiempo entre la primera y la última detección del foco. La cobertura del satélite y los límites del período condicionan el valor. Las provincias usan los límites Eurostat/GISCO NUTS 2024.")}</p>
       </details>
     </section>
   );

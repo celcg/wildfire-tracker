@@ -14,7 +14,14 @@
   border-bottom: 1px solid var(--line);
 }
 .galicia-nav a { color: var(--ink); text-underline-offset: 4px; }
-.galicia-nav a:first-child { font-weight: 600; text-decoration: none; }
+.galicia-nav > a:first-child { font-weight: 600; text-decoration: none; }
+.galicia-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(8px, 2vw, 20px);
+}
+.galicia-nav-actions a { text-align: end; }
 .galicia-heading { padding-block: 32px 24px; }
 .galicia-heading h1 {
   margin: 0;
@@ -70,7 +77,7 @@
 .galicia-control select,
 .galicia-control input,
 .galicia-calendar button {
-  color-scheme: dark;
+  color-scheme: light;
   font: inherit;
   max-width: 100%;
   min-height: 40px;
@@ -130,4 +137,80 @@
   .galicia-metrics > div:nth-child(even) { border-right: 0; }
   .galicia-metrics > div:nth-child(odd) { padding-left: 0; }
   .galicia-metrics > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+/* An atlas sheet separates the forecast from the observed record. */
+.risk-demo { background: transparent; }
+.galicia-shell { width: min(100% - 64px, 1320px); }
+.galicia-nav { min-height: 76px; }
+.galicia-nav a { font-size: .95rem; }
+.galicia-brand { display: inline-flex; gap: 12px; align-items: center; }
+.galicia-brand svg { width: 23px; height: 28px; fill: #ff8047; }
+.galicia-heading { display: flex; align-items: end; justify-content: space-between; gap: 32px; padding-block: 48px 40px; }
+.galicia-heading h1 { font-size: clamp(4.5rem, 11vw, 8rem); font-weight: 500; letter-spacing: -.04em; }
+.galicia-heading h1 span { color: #ff8047; }
+.galicia-heading p { max-width: 32ch; margin-bottom: 5px; font-size: clamp(1.05rem, 2vw, 1.4rem); line-height: 1.35; }
+.galicia-activity { padding: 28px 32px 20px; margin-top: 0; background: #f4e4cd; }
+.galicia-activity .galicia-section-head { gap: 24px; }
+.galicia-activity .galicia-control input, .galicia-calendar button { background: var(--surface-raised); min-height: 44px; }
+.galicia-calendar button { padding-inline: 16px; }
+.galicia-calendar button[type="submit"] { background: #ff9b4a; color: #32180b; border-color: transparent; font-weight: 600; }
+.galicia-calendar button:hover { border-color: #ff9b4a; }
+.galicia-metrics { margin-block: 28px; }
+.galicia-metrics > div { padding-block: 20px; }
+.galicia-metrics dd { margin-top: 10px; color: var(--ember); }
+.galicia-ranking { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 12px 40px; margin-top: 20px; }
+.galicia-ranking-track { height: 3px; margin-top: 5px; }
+.galicia-ranking-track i { background: #ce7136; }
+.galicia-ranking li:first-child .galicia-ranking-track i { background: var(--ember); }
+.galicia-details { margin-top: 26px; }
+.galicia-details summary { padding-block: 8px; }
+.galicia-outlook { --ink: #44291b; --ink-muted: #745b47; --line: #ddc6a9; --line-strong: #b38d66; --surface: #f6ead7; --surface-raised: #fff6e8; --focus: #8a3c20; margin-top: 40px; padding: 32px; background: #fffaf0; color: var(--ink); }
+.galicia-outlook .galicia-section-head { margin-bottom: 24px; }
+.galicia-section-head p { font-size: .95rem; }
+.galicia-outlook .galicia-section-head > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; }
+.galicia-outlook .galicia-section-head p { margin: 0; }
+.galicia-forecast { border: 0; border-radius: 0; grid-template-columns: minmax(0, 1fr) minmax(230px, 280px); }
+.galicia-map-info { padding: 24px; }
+.galicia-map-info .galicia-control select { color-scheme: light; min-height: 44px; }
+.risk-demo__map { height: clamp(380px, 60vh, 580px); }
+.risk-demo__legend { padding-inline: 0; background: #fffaf0; font-size: .85rem; gap: 10px 20px; }
+.risk-demo__legend i { border: 0; width: 20px; height: 10px; }
+.galicia-map-readout strong { font-size: 1.7rem; }
+.galicia-footer { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-top: 28px; font-size: .9rem; }
+.galicia-footer a { color: var(--ink); text-underline-offset: 4px; }
+.galicia-footer p { max-width: 50ch; color: var(--ink-muted); margin: 0; }
+@media (max-width: 900px) {
+  .galicia-shell { width: calc(100% - 32px); }
+  .galicia-section-head { align-items: start; flex-direction: column; }
+  .galicia-forecast { grid-template-areas: "info" "map"; grid-template-columns: minmax(0, 1fr); }
+  .galicia-map-info { border: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, .7fr); gap: 0 24px; padding: 0 0 24px; background: #fffaf0; }
+  .galicia-map-info > h3, .galicia-map-info > p { grid-column: 1; }
+  .galicia-map-info .galicia-control { grid-column: 2; grid-row: 1 / 3; margin-top: 0; align-self: start; }
+  .galicia-map-readout { grid-column: 1 / -1; margin-top: 16px; }
+  .galicia-map-readout p { display: block; }
+}
+@media (max-width: 540px) {
+  .galicia-nav { min-height: 64px; gap: 12px; }
+  .galicia-nav a { font-size: .85rem; }
+  .galicia-heading { align-items: start; flex-direction: column; gap: 18px; padding-block: 32px; }
+  .galicia-heading h1 { font-size: 5.3rem; }
+  .galicia-heading p { margin: 0; }
+  .galicia-activity { padding: 24px 18px 14px; }
+  .galicia-calendar { width: 100%; }
+  .galicia-calendar .galicia-control { flex: 1 1 170px; min-width: 0; }
+  .galicia-calendar input { width: 100%; }
+  .galicia-calendar button[type="reset"] { flex-basis: 100%; }
+  .galicia-metrics { margin-block: 24px; }
+  .galicia-metrics > div { padding: 18px 12px; }
+  .galicia-metrics dd { font-size: 1.9rem; }
+  .galicia-metrics dt { font-size: .9rem; }
+  .galicia-metrics small { font-size: .8rem; line-height: 1.3; display: block; }
+  .galicia-ranking { grid-template-columns: 1fr; gap: 8px; }
+  .galicia-outlook { padding: 24px 16px 16px; margin-top: 24px; }
+  .galicia-map-info { display: block; padding-bottom: 20px; }
+  .galicia-map-info .galicia-control { margin-top: 16px; }
+  .galicia-map-readout p { display: block; }
+  .risk-demo__map { height: 430px; }
+  .risk-demo__legend { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 16px; }
+  .galicia-footer { flex-direction: column; gap: 14px; }
 }

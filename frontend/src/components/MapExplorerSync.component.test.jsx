@@ -1,3 +1,4 @@
+import { setLanguage } from "../services/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
@@ -163,3 +164,5 @@ test("map opens on the whole peninsula and allows a wider zoom", () => {
   expect(map).toHaveAttribute("data-bounds", "[[36,-10],[44,4.5]]");
   expect(map).toHaveAttribute("data-min-zoom", "4");
 });
+
+beforeEach(() => setLanguage("en"));
