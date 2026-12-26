@@ -13,6 +13,10 @@ export function getIncidentSeverity(totalFrp) {
   );
 }
 
+export function getIncidentTitle(totalFrp) {
+  return `${getIncidentSeverity(totalFrp).name} aggregate intensity`;
+}
+
 export function hasClusterArea(incident) {
   return Boolean(
     Number(incident?.detection_count) > 1 &&

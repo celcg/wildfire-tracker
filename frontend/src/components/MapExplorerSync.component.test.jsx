@@ -1,5 +1,5 @@
 import { setLanguage } from "../services/i18n";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { DataExplorer } from "./DataExplorer";
@@ -56,6 +56,8 @@ vi.mock("react-leaflet", async () => {
     useMap: () => map,
   };
 });
+
+vi.mock("./MapControls", () => ({ MapControls: () => null }));
 
 const fire = {
   latitude: 42.1,
@@ -166,3 +168,69 @@ test("map opens on the whole peninsula and allows a wider zoom", () => {
 });
 
 beforeEach(() => setLanguage("en"));
+
+const incident = {
+  id: "incident-example",
+  center: { latitude: 42.1, longitude: -8.6 },
+  boundary: [
+    { latitude: 42.1, longitude: -8.6 },
+    { latitude: 42.11, longitude: -8.6 },
+    { latitude: 42.1, longitude: -8.59 },
+  ],
+  detections: [],
+  detection_count: 2,
+  total_frp_mw: 60,
+  maximum_frp_mw: null,
+  first_detected_at: "2026-09-23T10:15:00Z",
+  last_detected_at: "2026-09-23T10:15:00Z",
+  duration_hours: 0,
+  confidence: "low",
+  trend: "increasing",
+};
+
+const mapProps = {
+  hasError: false,
+  loading: false,
+  mapNavigationRequest: 0,
+  observationWindow: "Last 24 hours",
+  onReturnToResult: () => {},
+  onSelect: () => {},
+  selectedKey: null,
+};
+
+test("open detection popups follow the selected language", () => {
+  render(<FireMap {...mapProps} fires={fires} incidents={incidents} layer="detections" />);
+  const popup = screen.getByRole("button", { name: "map result" });
+  expect(popup).toHaveTextContent("Moderate thermal intensity");
+  expect(popup).toHaveTextContent("23 September 2026 at 10:15 UTC");
+
+  act(() => setLanguage("es"));
+  expect(popup).toHaveTextContent("Intensidad térmica moderada");
+  expect(popup).toHaveTextContent("23 de septiembre de 2026, 10:15 UTC");
+  expect(popup).toHaveTextContent("Confianza (categoría)Nominal");
+
+  act(() => setLanguage("gl"));
+  expect(popup).toHaveTextContent("Intensidade térmica moderada");
+  expect(popup).toHaveTextContent("23 de setembro de 2026, 10:15 UTC");
+  expect(popup).toHaveTextContent("Confianza (categoría)Nominal");
+});
+
+test("open cluster popups follow the selected language", () => {
+  render(<FireMap {...mapProps} fires={[]} incidents={[incident]} layer="clusters" />);
+  const popup = screen.getByRole("button", { name: "map result" });
+  expect(popup).toHaveTextContent("High aggregate intensity");
+
+  act(() => setLanguage("es"));
+  for (const text of [
+    "Intensidad agregada alta", "FRP máximoNo disponible",
+    "Lapso observadoObservación única", "TendenciaEn aumento", "ConfianzaBaja",
+    "23 de septiembre de 2026, 10:15 UTC",
+  ]) expect(popup).toHaveTextContent(text);
+
+  act(() => setLanguage("gl"));
+  for (const text of [
+    "Intensidade agregada alta", "FRP máximoNon dispoñible",
+    "Lapso observadoObservación única", "TendenciaEn aumento", "ConfianzaBaixa",
+    "23 de setembro de 2026, 10:15 UTC",
+  ]) expect(popup).toHaveTextContent(text);
+});

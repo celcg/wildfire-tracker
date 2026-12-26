@@ -7,6 +7,7 @@ const CONFIDENCE_LABELS = {
   nominal: "Nominal",
   h: "High",
   high: "High",
+  unknown: "Unknown confidence",
 };
 
 /**
@@ -28,6 +29,11 @@ export function getIntensity(frp) {
   );
 }
 
+/** Whole phrases let each language order the noun and adjective correctly. */
+export function getIntensityTitle(frp) {
+  return `${getIntensity(frp).name} thermal intensity`;
+}
+
 /**
  * NASA encodes acquisition time as HHMM and may omit leading zeroes in JSON.
  * UTC is explicit because showing a local-looking time would be ambiguous.
@@ -36,11 +42,6 @@ function acquisitionClock(value) {
   if (!/^\d{1,4}$/.test(String(value ?? ""))) return null;
   const digits = String(value).padStart(4, "0");
   return digits.slice(0, 2) + ":" + digits.slice(2);
-}
-
-export function formatAcquisitionTime(value) {
-  const clock = acquisitionClock(value);
-  return clock ? clock + " UTC" : "Unknown";
 }
 
 export function formatConfidence(value) {

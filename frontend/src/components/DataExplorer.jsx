@@ -7,13 +7,13 @@ import {
   formatFrp,
   formatObservedAt,
   getFireKey,
-  getIntensity,
+  getIntensityTitle,
 } from "../domain/firePresentation";
 import {
   formatDuration,
   formatIncidentSatellites,
   formatTrend,
-  getIncidentSeverity,
+  getIncidentTitle,
 } from "../domain/incidentPresentation";
 import {
   getPageForIndex,
@@ -37,7 +37,6 @@ function ResultFields({ fields }) {
 function DetectionResult({ fire, index, isSelected, onShowOnMap, selectedRef }) {
   useLanguage();
   const resultKey = getFireKey(fire);
-  const intensity = getIntensity(fire.frp);
 
   return (
     <li className={isSelected ? "is-selected" : ""}>
@@ -47,7 +46,7 @@ function DetectionResult({ fire, index, isSelected, onShowOnMap, selectedRef }) 
             {String(index + 1).padStart(2, "0")}
           </span>
           <div>
-            <h3>{t(intensity.name)} {t("thermal intensity")}</h3>
+            <h3>{t(getIntensityTitle(fire.frp))}</h3>
             <p>
               {t("Coordinates (latitude, longitude)")}:{" "}
               {t(formatCoordinates(fire.latitude, fire.longitude))}
@@ -83,7 +82,6 @@ function IncidentResult({
   selectedRef,
 }) {
   useLanguage();
-  const severity = getIncidentSeverity(incident.total_frp_mw);
 
   return (
     <li className={isSelected ? "is-selected" : ""}>
@@ -93,13 +91,17 @@ function IncidentResult({
             {String(index + 1).padStart(2, "0")}
           </span>
           <div>
-            <h3>{t(severity.name)} {t("aggregate intensity")}</h3>
+            <h3>{t(getIncidentTitle(incident.total_frp_mw))}</h3>
             <p>
-              {incident.detection_count} {t("detections near")}{" "}
-              {formatCoordinates(
-                incident.center?.latitude,
-                incident.center?.longitude,
-              )}
+              {(incident.detection_count === 1
+                ? t("1 detection near {location}")
+                : t("{count} detections near {location}")
+              )
+                .replace("{count}", incident.detection_count)
+                .replace("{location}", t(formatCoordinates(
+                  incident.center?.latitude,
+                  incident.center?.longitude,
+                )))}
             </p>
           </div>
           <button
