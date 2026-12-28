@@ -318,13 +318,27 @@ inputs. The seasonal holdouts are evaluation subsets.
 
 `wildfire_risk.noon_weather` collects what the Fire Weather Index needs: noon
 (12:00 UTC) temperature, humidity and wind in km/h, plus rain over the previous
-24 hours, for all 148 cells. It covers 90 past days, today and tomorrow, and
+24 hours, for all 148 cells. It covers 120 past days, today and tomorrow, and
 rejects the whole collection if any value is missing or implausible.
 
 ```powershell
 python -m wildfire_risk.noon_weather $boundary ml/data/noon-weather.json
 ```
 
-One run costs about 393 of the 600 calls per minute and 10,000 per day that
+One run costs about 520 of the 600 calls per minute and 10,000 per day that
 Open-Meteo allows free of charge, so leave a minute between runs. Past values are
 archived forecasts, not station observations.
+
+## Fire Weather Index (28 December 2026)
+
+`wildfire_risk.fire_weather` implements the 1985 equations of Van Wagner and
+Pickett and maps the result to the EFFIS danger levels. The tests reproduce all
+294 values of the worked example printed in the
+[official report](https://climatelibrary.ecc.gov.nt.ca/dataset/c36897fc-7ee0-44ea-9e8a-3b2147911139/resource/a4df620a-52bc-4a78-afed-2e6a8dd226d4/download/fwi_equation_19973.pdf),
+page 17. The current Canadian `cffdrs` package uses a slightly refined constant;
+on the same example its FWI differs by 0.25 at most.
+
+Each run restarts from the standard dryness values (85, 6, 15) and works through
+120 days. On 480 summer cases from 8 cells in 2025 and 2026, compared with a
+history starting the previous October, the level differed in 16.9% of cases with
+30 days, 3.1% with 60, 0.6% with 90 and none with 120.

@@ -1,7 +1,7 @@
 # Plan: riesgo de incendio en Galicia
 
 Actualizado: 2026-12-26.
-Estado: decisiones confirmadas; R1 terminada en local, sigue R2.
+Estado: decisiones confirmadas; R1 y R2 terminadas en local, sigue R3.
 Plan general: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Sustituye al objetivo de probabilidades, [archivado aquí](docs/archive/viirs-probability/README.md).
 
@@ -65,11 +65,10 @@ Dos errores que las pruebas deben impedir:
 - Los resúmenes actuales guardan máximos y mínimos del día. No sirven como
   valores del mediodía: hay que usar los datos horarios.
 
-**Sequedad acumulada.** Propuesta: recalcularla cada día con unos 90 días de
+**Sequedad acumulada.** Se recalcula en cada actualización con 120 días de
 meteorología previa, sin guardar estado entre ejecuciones. Un fallo de un día no
-deja huella en los siguientes. El código de sequía profunda (DC) tiene memoria
-larga, así que R2 medirá cuánto influye el valor inicial. Si 90 días no bastan,
-se guardará el estado diario.
+deja huella en los siguientes. R2 comparó distintos periodos en 480 casos de
+verano: con 90 días el nivel cambiaba en el 0,6 % y con 120 en ninguno.
 
 ### 3.3 Vegetación
 
@@ -88,7 +87,7 @@ comercial, menos de 10.000 llamadas al día, 5.000 por hora y 600 por minuto.
 
 | Uso | Peso |
 | --- | --- |
-| Una actualización: 148 puntos, 90 días previos, hoy y mañana | 393 (medido) |
+| Una actualización: 148 puntos, 120 días previos, hoy y mañana | 520 (medido) |
 | Un año de histórico para validar | unas 1.550, repartidas en lotes (estimado) |
 
 Open-Meteo indica el coste en la cabecera `X-RateLimit-Cost`. El 2026-12-26 se
@@ -107,20 +106,24 @@ tiene un máximo propio de 200 lecturas al día y se consulta cada 30 minutos.
 - [x] Obtener datos horarios y extraer los valores del mediodía y la lluvia.
 - [x] Rechazar datos incompletos, fechas equivocadas y unidades inesperadas.
 
-Hecho el 2026-12-26 en `noon_weather.py`: 148 zonas, 92 días por zona, sin huecos.
+Hecho el 2026-12-26 en `noon_weather.py`: 148 zonas completas y sin huecos.
 Todavía no se usa en la web.
 
 Cierre: 148 zonas completas para hoy y mañana, dentro de la cuota.
 
 ### R2. Cálculo del FWI
 
-- [ ] Implementar los seis componentes a partir de las
+- [x] Implementar los seis componentes a partir de las
   [ecuaciones oficiales de 1985](https://climatelibrary.ecc.gov.nt.ca/dataset/c36897fc-7ee0-44ea-9e8a-3b2147911139/resource/a4df620a-52bc-4a78-afed-2e6a8dd226d4/download/fwi_equation_19973.pdf).
-- [ ] Contrastar con el conjunto de prueba estándar que distribuye
+- [x] Contrastar con el conjunto de prueba estándar que distribuye
   [cffdrs](https://cran.r-project.org/web/packages/cffdrs/refman/cffdrs.html),
   comprobando antes que ambos siguen la misma versión de las ecuaciones.
-- [ ] Medir la influencia del valor inicial de sequedad.
-- [ ] Probar los límites exactos de cada nivel.
+- [x] Medir la influencia del valor inicial de sequedad.
+- [x] Probar los límites exactos de cada nivel.
+
+Hecho el 2026-12-28 en `fire_weather.py`. Coinciden los 294 valores del ejemplo
+impreso en el informe de 1985. `cffdrs` usa una constante algo más precisa y su FWI
+difiere como máximo en 0,25 en ese ejemplo. Todavía no se usa en la web.
 
 Cierre: coincide con los valores de referencia dentro del redondeo publicado.
 

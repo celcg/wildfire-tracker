@@ -14,11 +14,13 @@ from .h3_grid import GridCell, build_h3_grid, load_geojson_boundary
 from .weather_capture import LOCAL
 
 
-FORECAST_API = "https://api.open-meteo.com/v1/forecast"
+# This endpoint joins archived and current forecasts. The regular one stops at 92 past days.
+FORECAST_API = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 MODEL = "ecmwf_ifs"
 # Solar noon in Galicia falls between about 12:10 and 12:50 UTC all year.
 NOON_UTC = time(12)
-HISTORY_DAYS = 90
+# With 120 days the assumed starting dryness no longer changes the danger level.
+HISTORY_DAYS = 120
 FORECAST_DAYS = 2
 BATCH_SIZE = 50
 MAX_BYTES = 8_000_000
