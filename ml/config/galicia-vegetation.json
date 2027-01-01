@@ -1,0 +1,600 @@
+{
+ "source": [
+  "MITECO Mapa Forestal de España, Foto Fija 2021"
+ ],
+ "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
+ "cells": {
+  "85185b4ffffffff": {
+   "cover": 0.4851,
+   "unknown": 0.0059
+  },
+  "85185b6bfffffff": {
+   "cover": 0.6428,
+   "unknown": 0.0
+  },
+  "85185b6ffffffff": {
+   "cover": 0.8924,
+   "unknown": 0.0
+  },
+  "85392003fffffff": {
+   "cover": 0.9455,
+   "unknown": 0.0
+  },
+  "85392007fffffff": {
+   "cover": 0.6963,
+   "unknown": 0.0
+  },
+  "8539200bfffffff": {
+   "cover": 0.8029,
+   "unknown": 0.0003
+  },
+  "8539200ffffffff": {
+   "cover": 0.8317,
+   "unknown": 0.0
+  },
+  "85392013fffffff": {
+   "cover": 0.8722,
+   "unknown": 0.0
+  },
+  "85392017fffffff": {
+   "cover": 0.9205,
+   "unknown": 0.0
+  },
+  "8539201bfffffff": {
+   "cover": 0.784,
+   "unknown": 0.0006
+  },
+  "85392023fffffff": {
+   "cover": 0.693,
+   "unknown": 0.0
+  },
+  "85392027fffffff": {
+   "cover": 0.6839,
+   "unknown": 0.0
+  },
+  "8539202bfffffff": {
+   "cover": 0.5619,
+   "unknown": 0.0
+  },
+  "8539202ffffffff": {
+   "cover": 0.7375,
+   "unknown": 0.0
+  },
+  "85392033fffffff": {
+   "cover": 0.6582,
+   "unknown": 0.0
+  },
+  "85392037fffffff": {
+   "cover": 0.7555,
+   "unknown": 0.0
+  },
+  "8539203bfffffff": {
+   "cover": 0.7412,
+   "unknown": 0.0
+  },
+  "85392043fffffff": {
+   "cover": 0.4717,
+   "unknown": 0.009
+  },
+  "85392047fffffff": {
+   "cover": 0.493,
+   "unknown": 0.0102
+  },
+  "85392053fffffff": {
+   "cover": 0.6632,
+   "unknown": 0.003
+  },
+  "85392057fffffff": {
+   "cover": 0.599,
+   "unknown": 0.0005
+  },
+  "8539205bfffffff": {
+   "cover": 0.6627,
+   "unknown": 0.0023
+  },
+  "85392063fffffff": {
+   "cover": 0.8154,
+   "unknown": 0.0014
+  },
+  "85392067fffffff": {
+   "cover": 0.7023,
+   "unknown": 0.0006
+  },
+  "8539206bfffffff": {
+   "cover": 0.6699,
+   "unknown": 0.0078
+  },
+  "8539206ffffffff": {
+   "cover": 0.8265,
+   "unknown": 0.0133
+  },
+  "85392073fffffff": {
+   "cover": 0.8016,
+   "unknown": 0.0147
+  },
+  "85392077fffffff": {
+   "cover": 0.8481,
+   "unknown": 0.0005
+  },
+  "8539207bfffffff": {
+   "cover": 0.8795,
+   "unknown": 0.0123
+  },
+  "85392083fffffff": {
+   "cover": 0.634,
+   "unknown": 0.0
+  },
+  "85392087fffffff": {
+   "cover": 0.5751,
+   "unknown": 0.0
+  },
+  "8539208bfffffff": {
+   "cover": 0.6882,
+   "unknown": 0.0
+  },
+  "8539208ffffffff": {
+   "cover": 0.7238,
+   "unknown": 0.0
+  },
+  "85392093fffffff": {
+   "cover": 0.6286,
+   "unknown": 0.0
+  },
+  "85392097fffffff": {
+   "cover": 0.544,
+   "unknown": 0.0
+  },
+  "8539209bfffffff": {
+   "cover": 0.6875,
+   "unknown": 0.0043
+  },
+  "853920a3fffffff": {
+   "cover": 0.5411,
+   "unknown": 0.0
+  },
+  "853920a7fffffff": {
+   "cover": 0.4712,
+   "unknown": 0.0
+  },
+  "853920abfffffff": {
+   "cover": 0.7069,
+   "unknown": 0.0
+  },
+  "853920affffffff": {
+   "cover": 0.4969,
+   "unknown": 0.0
+  },
+  "853920b3fffffff": {
+   "cover": 0.5789,
+   "unknown": 0.0
+  },
+  "853920b7fffffff": {
+   "cover": 0.588,
+   "unknown": 0.0
+  },
+  "853920bbfffffff": {
+   "cover": 0.4998,
+   "unknown": 0.0
+  },
+  "853920c3fffffff": {
+   "cover": 0.4045,
+   "unknown": 0.0359
+  },
+  "853920c7fffffff": {
+   "cover": 0.6159,
+   "unknown": 0.0043
+  },
+  "853920cbfffffff": {
+   "cover": 0.6284,
+   "unknown": 0.0689
+  },
+  "853920cffffffff": {
+   "cover": 0.4605,
+   "unknown": 0.0087
+  },
+  "853920d3fffffff": {
+   "cover": 0.395,
+   "unknown": 0.0357
+  },
+  "853920d7fffffff": {
+   "cover": 0.3365,
+   "unknown": 0.014
+  },
+  "85392103fffffff": {
+   "cover": 0.9889,
+   "unknown": 0.0
+  },
+  "8539210bfffffff": {
+   "cover": 0.8407,
+   "unknown": 0.0
+  },
+  "8539210ffffffff": {
+   "cover": 0.731,
+   "unknown": 0.0
+  },
+  "85392113fffffff": {
+   "cover": 0.7799,
+   "unknown": 0.0
+  },
+  "85392117fffffff": {
+   "cover": 0.9577,
+   "unknown": 0.0
+  },
+  "8539211bfffffff": {
+   "cover": 0.9611,
+   "unknown": 0.0
+  },
+  "85392143fffffff": {
+   "cover": 0.7511,
+   "unknown": 0.0
+  },
+  "85392147fffffff": {
+   "cover": 0.8947,
+   "unknown": 0.0
+  },
+  "8539214bfffffff": {
+   "cover": 0.8544,
+   "unknown": 0.0
+  },
+  "8539214ffffffff": {
+   "cover": 0.79,
+   "unknown": 0.0
+  },
+  "85392153fffffff": {
+   "cover": 0.7287,
+   "unknown": 0.0
+  },
+  "85392157fffffff": {
+   "cover": 0.8417,
+   "unknown": 0.0
+  },
+  "8539215bfffffff": {
+   "cover": 0.8557,
+   "unknown": 0.0
+  },
+  "85392173fffffff": {
+   "cover": 0.85,
+   "unknown": 0.0
+  },
+  "8539217bfffffff": {
+   "cover": 0.9965,
+   "unknown": 0.0
+  },
+  "85392183fffffff": {
+   "cover": 0.8164,
+   "unknown": 0.0
+  },
+  "85392187fffffff": {
+   "cover": 0.9147,
+   "unknown": 0.0
+  },
+  "8539218bfffffff": {
+   "cover": 0.7151,
+   "unknown": 0.0
+  },
+  "8539218ffffffff": {
+   "cover": 0.8536,
+   "unknown": 0.0
+  },
+  "85392193fffffff": {
+   "cover": 0.7926,
+   "unknown": 0.0
+  },
+  "85392197fffffff": {
+   "cover": 0.8413,
+   "unknown": 0.0
+  },
+  "8539219bfffffff": {
+   "cover": 0.611,
+   "unknown": 0.0
+  },
+  "853921bbfffffff": {
+   "cover": 0.9844,
+   "unknown": 0.0
+  },
+  "853921c3fffffff": {
+   "cover": 0.6559,
+   "unknown": 0.0
+  },
+  "853921c7fffffff": {
+   "cover": 0.854,
+   "unknown": 0.0
+  },
+  "853921cbfffffff": {
+   "cover": 0.6814,
+   "unknown": 0.0
+  },
+  "853921cffffffff": {
+   "cover": 0.8837,
+   "unknown": 0.0
+  },
+  "853921d3fffffff": {
+   "cover": 0.4397,
+   "unknown": 0.0
+  },
+  "853921d7fffffff": {
+   "cover": 0.4395,
+   "unknown": 0.0
+  },
+  "853921dbfffffff": {
+   "cover": 0.574,
+   "unknown": 0.0
+  },
+  "85392297fffffff": {
+   "cover": 0.5346,
+   "unknown": 0.0106
+  },
+  "85392383fffffff": {
+   "cover": 0.6787,
+   "unknown": 0.0026
+  },
+  "85392387fffffff": {
+   "cover": 0.7761,
+   "unknown": 0.001
+  },
+  "8539238bfffffff": {
+   "cover": 0.7457,
+   "unknown": 0.0502
+  },
+  "8539238ffffffff": {
+   "cover": 0.8356,
+   "unknown": 0.0135
+  },
+  "85392393fffffff": {
+   "cover": 0.4841,
+   "unknown": 0.0
+  },
+  "85392397fffffff": {
+   "cover": 0.9086,
+   "unknown": 0.0
+  },
+  "8539239bfffffff": {
+   "cover": 0.7871,
+   "unknown": 0.0036
+  },
+  "853923b3fffffff": {
+   "cover": 0.6887,
+   "unknown": 0.0081
+  },
+  "853923b7fffffff": {
+   "cover": 0.6808,
+   "unknown": 0.0
+  },
+  "853923bbfffffff": {
+   "cover": 0.8412,
+   "unknown": 0.0034
+  },
+  "85392407fffffff": {
+   "cover": 0.7661,
+   "unknown": 0.0248
+  },
+  "8539240ffffffff": {
+   "cover": 0.7187,
+   "unknown": 0.0058
+  },
+  "85392423fffffff": {
+   "cover": 0.6537,
+   "unknown": 0.0
+  },
+  "85392427fffffff": {
+   "cover": 0.5824,
+   "unknown": 0.0
+  },
+  "8539242bfffffff": {
+   "cover": 0.4313,
+   "unknown": 0.0
+  },
+  "8539242ffffffff": {
+   "cover": 0.6744,
+   "unknown": 0.0
+  },
+  "85392433fffffff": {
+   "cover": 0.7184,
+   "unknown": 0.0041
+  },
+  "85392437fffffff": {
+   "cover": 0.568,
+   "unknown": 0.0042
+  },
+  "8539243bfffffff": {
+   "cover": 0.6822,
+   "unknown": 0.0
+  },
+  "85392463fffffff": {
+   "cover": 0.7261,
+   "unknown": 0.0221
+  },
+  "85392467fffffff": {
+   "cover": 0.7392,
+   "unknown": 0.0045
+  },
+  "8539246bfffffff": {
+   "cover": 0.4654,
+   "unknown": 0.0243
+  },
+  "8539246ffffffff": {
+   "cover": 0.7246,
+   "unknown": 0.0072
+  },
+  "85392473fffffff": {
+   "cover": 0.6577,
+   "unknown": 0.0356
+  },
+  "85392477fffffff": {
+   "cover": 0.6304,
+   "unknown": 0.0012
+  },
+  "853924affffffff": {
+   "cover": 0.4575,
+   "unknown": 0.0744
+  },
+  "85392503fffffff": {
+   "cover": 0.6871,
+   "unknown": 0.0
+  },
+  "85392507fffffff": {
+   "cover": 0.7784,
+   "unknown": 0.0
+  },
+  "8539250bfffffff": {
+   "cover": 0.6732,
+   "unknown": 0.0
+  },
+  "8539250ffffffff": {
+   "cover": 0.5774,
+   "unknown": 0.0
+  },
+  "85392513fffffff": {
+   "cover": 0.6947,
+   "unknown": 0.0
+  },
+  "85392517fffffff": {
+   "cover": 0.8054,
+   "unknown": 0.0
+  },
+  "8539251bfffffff": {
+   "cover": 0.6988,
+   "unknown": 0.0013
+  },
+  "85392523fffffff": {
+   "cover": 0.611,
+   "unknown": 0.0
+  },
+  "85392527fffffff": {
+   "cover": 0.791,
+   "unknown": 0.0
+  },
+  "8539252bfffffff": {
+   "cover": 0.3767,
+   "unknown": 0.0
+  },
+  "8539252ffffffff": {
+   "cover": 0.8073,
+   "unknown": 0.0
+  },
+  "85392533fffffff": {
+   "cover": 0.7892,
+   "unknown": 0.0
+  },
+  "85392537fffffff": {
+   "cover": 0.6414,
+   "unknown": 0.0032
+  },
+  "8539253bfffffff": {
+   "cover": 0.4663,
+   "unknown": 0.0
+  },
+  "85392543fffffff": {
+   "cover": 0.4611,
+   "unknown": 0.0
+  },
+  "85392547fffffff": {
+   "cover": 0.5684,
+   "unknown": 0.0
+  },
+  "8539254bfffffff": {
+   "cover": 0.5506,
+   "unknown": 0.0
+  },
+  "8539254ffffffff": {
+   "cover": 0.5077,
+   "unknown": 0.0
+  },
+  "85392553fffffff": {
+   "cover": 0.5685,
+   "unknown": 0.0
+  },
+  "85392557fffffff": {
+   "cover": 0.6648,
+   "unknown": 0.0
+  },
+  "8539255bfffffff": {
+   "cover": 0.4994,
+   "unknown": 0.0
+  },
+  "85392563fffffff": {
+   "cover": 0.5893,
+   "unknown": 0.0
+  },
+  "85392567fffffff": {
+   "cover": 0.605,
+   "unknown": 0.0
+  },
+  "8539256bfffffff": {
+   "cover": 0.5626,
+   "unknown": 0.0
+  },
+  "8539256ffffffff": {
+   "cover": 0.4522,
+   "unknown": 0.0
+  },
+  "85392573fffffff": {
+   "cover": 0.7292,
+   "unknown": 0.0
+  },
+  "85392577fffffff": {
+   "cover": 0.4423,
+   "unknown": 0.0
+  },
+  "8539257bfffffff": {
+   "cover": 0.5387,
+   "unknown": 0.0
+  },
+  "85392587fffffff": {
+   "cover": 0.9528,
+   "unknown": 0.046
+  },
+  "8539258bfffffff": {
+   "cover": 0.5148,
+   "unknown": 0.0224
+  },
+  "8539258ffffffff": {
+   "cover": 0.7658,
+   "unknown": 0.0115
+  },
+  "853925a3fffffff": {
+   "cover": 0.6888,
+   "unknown": 0.0261
+  },
+  "853925abfffffff": {
+   "cover": 0.8299,
+   "unknown": 0.0022
+  },
+  "853925affffffff": {
+   "cover": 0.8113,
+   "unknown": 0.0037
+  },
+  "853925b3fffffff": {
+   "cover": 0.6571,
+   "unknown": 0.1523
+  },
+  "853925bbfffffff": {
+   "cover": 0.7208,
+   "unknown": 0.0241
+  },
+  "853925c3fffffff": {
+   "cover": 0.4828,
+   "unknown": 0.4033
+  },
+  "853925c7fffffff": {
+   "cover": 0.4418,
+   "unknown": 0.0234
+  },
+  "853925cbfffffff": {
+   "cover": 0.5305,
+   "unknown": 0.0029
+  },
+  "853925cffffffff": {
+   "cover": 0.3137,
+   "unknown": 0.0138
+  },
+  "853925d7fffffff": {
+   "cover": 0.9858,
+   "unknown": 0.0
+  },
+  "85392627fffffff": {
+   "cover": 0.8031,
+   "unknown": 0.0049
+  }
+ }
+}

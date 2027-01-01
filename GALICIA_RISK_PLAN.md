@@ -1,7 +1,7 @@
 # Plan: riesgo de incendio en Galicia
 
 Actualizado: 2026-12-26.
-Estado: decisiones confirmadas; R1 y R2 terminadas en local, sigue R3.
+Estado: decisiones confirmadas; R1, R2 y R3 terminadas en local, R4 en curso.
 Plan general: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Sustituye al objetivo de probabilidades, [archivado aquí](docs/archive/viirs-probability/README.md).
 
@@ -72,13 +72,19 @@ verano: con 90 días el nivel cambiaba en el 0,6 % y con 120 en ninguno.
 
 ### 3.3 Vegetación
 
-Se usa la fracción de bosque y matorral de cada zona, ya calculada con el MFE.
-La tabla tendrá tres tramos: baja un nivel, no cambia o sube un nivel.
+Se usa la parte de cada zona cubierta por bosque y matorral según el Mapa Forestal
+de España. Tabla aprobada el 2027-01-01, **antes** de compararla con detecciones:
 
-Los cortes se fijan en R3 mirando solo cómo se reparte la vegetación, **antes**
-de compararlos con las detecciones. Así no se eligen a favor del resultado.
-Una zona sin dato de vegetación conserva el nivel del FWI y lo indica. El
-resultado nunca sale de la escala.
+| Bosque y matorral | Efecto | Zonas |
+| --- | --- | ---: |
+| Menos del 50 % | Baja un nivel | 22 |
+| Del 50 % al 80 % | No cambia | 84 |
+| Más del 80 % | Sube un nivel | 38 |
+| No se puede saber | Se mantiene el nivel del FWI y se indica | 4 |
+
+En esas cuatro zonas falta cartografía suficiente para cambiar el tramo. Los
+cortes son una decisión del proyecto, no un estándar oficial. El resultado nunca
+sale de la escala.
 
 ## 4. Datos y coste
 
@@ -129,24 +135,32 @@ Cierre: coincide con los valores de referencia dentro del redondeo publicado.
 
 ### R3. Vegetación
 
-- [ ] Revisar el reparto de cobertura y fijar los cortes de la tabla.
-- [ ] Aplicar el ajuste y guardar los dos niveles: FWI solo y FWI con vegetación.
+- [x] Revisar el reparto de cobertura y fijar los cortes de la tabla.
+- [x] Aplicar el ajuste y guardar los dos niveles: FWI solo y FWI con vegetación.
+
+Hecho el 2027-01-01 en `risk_level.py` y `ml/config/galicia-vegetation.json`.
 
 Cierre: tabla escrita y con fecha antes de empezar R4.
 
 ### R4. Prueba con años pasados
 
-- [ ] Calcular los niveles de 2024 y 2025 en las 148 zonas.
-- [ ] Comparar qué parte de las detecciones cae en los niveles altos con qué
-  parte del tiempo pasan las zonas en esos niveles.
-- [ ] Comparar FWI solo y FWI con vegetación con los mismos días y zonas, y a
-  igual superficie señalada como de riesgo alto.
-- [ ] Separar verano e invierno, y contar por día y zona, no por píxel.
+Reglas fijadas el 2027-01-01, antes de ver los resultados:
 
-Cierre: las detecciones se concentran en los niveles altos claramente más de lo
-que explicaría el tiempo pasado en ellos. La vegetación se usa solo si mejora al
-FWI en los dos años. Si el FWI tampoco pasa la prueba, no se publica y se
-consulta. Las cifras de esta prueba sirven para comprobar el índice y no se
+- **Datos:** 148 zonas; del 31 de marzo al 31 de diciembre de 2024 y todo 2025.
+  Las detecciones disponibles empiezan en esa fecha de 2024. Una zona y un día
+  cuentan una vez, aunque haya varias detecciones.
+- **El FWI pasa** si en los dos años la parte de detecciones en nivel «Alto» o
+  superior es al menos 1,5 veces la parte del tiempo pasada en esos niveles.
+- **La vegetación pasa** si, señalando el mismo 10 % de días y zonas, recoge más
+  detecciones que el FWI solo en los dos años; si no recoge menos al señalar cada
+  día el 10 % de las zonas; y si la mejora conjunta sigue siendo mayor que cero en
+  un intervalo del 95 % calculado por semanas.
+- Se informa por separado de junio a septiembre y del resto del año.
+
+- [ ] Ejecutar la prueba con `risk_validation.py`.
+
+Si la vegetación no pasa, se publica solo el FWI. Si el FWI tampoco pasa, no se
+publica y se consulta. Las cifras sirven para comprobar el índice y no se
 presentan como probabilidad.
 
 ### R5. Archivo y servidor
