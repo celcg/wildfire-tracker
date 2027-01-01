@@ -26,9 +26,9 @@ SUMMER = (6, 7, 8, 9)
 HIGH = LEVEL_NAMES.index("high")
 MINIMUM_LIFT = 1.5
 FLAGGED_SHARE = 0.10
-# Sixteen cells for this period cost about 380 of the 600 free calls per minute.
-CELLS_PER_REQUEST = 16
-SECONDS_BETWEEN_REQUESTS = 62
+# Ten cells are about 7 MB and 236 of the 600 free calls per minute.
+CELLS_PER_REQUEST = 10
+SECONDS_BETWEEN_REQUESTS = 31
 
 
 def download(cells, folder: Path) -> list:

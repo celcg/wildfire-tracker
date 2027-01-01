@@ -342,3 +342,19 @@ Each run restarts from the standard dryness values (85, 6, 15) and works through
 120 days. On 480 summer cases from 8 cells in 2025 and 2026, compared with a
 history starting the previous October, the level differed in 16.9% of cases with
 30 days, 3.1% with 60, 0.6% with 90 and none with 120.
+
+## Risk level validation (1 January 2027)
+
+`wildfire_risk.risk_level` holds the vegetation step that was tested, and
+`wildfire_risk.risk_validation` compares levels with past VIIRS detections. The
+rules, results and limits are in [GALICIA_RISK_PLAN.md](../GALICIA_RISK_PLAN.md),
+phase R4. The step did not improve on the FWI, so published levels must use
+`danger_level` alone. Rebuild the versioned cover file and the report with:
+
+```powershell
+python -m wildfire_risk.risk_level ml/data/historical-demo/forest-galicia/cell-cover.parquet ml/config/galicia-vegetation.json
+python -m wildfire_risk.risk_validation $boundary ml/data/expanded-history/labels.parquet ml/config/galicia-vegetation.json ml/data/risk-validation-weather ml/artifacts/risk-validation.json
+```
+
+The first run takes about eight minutes, because it spaces requests to stay
+within the free Open-Meteo quota (about 3,500 calls). Later runs reuse the files.

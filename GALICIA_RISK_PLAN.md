@@ -1,7 +1,7 @@
 # Plan: riesgo de incendio en Galicia
 
 Actualizado: 2026-12-26.
-Estado: decisiones confirmadas; R1, R2 y R3 terminadas en local, R4 en curso.
+Estado: decisiones confirmadas; R1 a R4 terminadas en local, sigue R5.
 Plan general: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Sustituye al objetivo de probabilidades, [archivado aquí](docs/archive/viirs-probability/README.md).
 
@@ -19,10 +19,10 @@ porcentajes de incendio.
 
 | Tema | Decisión |
 | --- | --- |
-| Qué es el riesgo | Peligro meteorológico más vegetación |
+| Qué es el riesgo | Peligro meteorológico; la vegetación acompaña como información |
 | Índice | FWI, el índice canadiense que usa EFFIS |
 | Niveles | Umbrales fijos de EFFIS |
-| Vegetación | Mueve el nivel un escalón como máximo, según una tabla visible |
+| Vegetación | Se muestra como información. No cambia el nivel, porque no mejoró al FWI en R4 |
 | Horizonte | Hoy y mañana |
 | Mapa | Se abre en riesgo; la temperatura pasa a ser una capa secundaria |
 | Al pulsar una zona | Nivel y motivos |
@@ -71,6 +71,9 @@ deja huella en los siguientes. R2 comparó distintos periodos en 480 casos de
 verano: con 90 días el nivel cambiaba en el 0,6 % y con 120 en ninguno.
 
 ### 3.3 Vegetación
+
+**No se aplica al nivel publicado**: no superó la prueba de R4. Se conserva aquí lo
+que se probó.
 
 Se usa la parte de cada zona cubierta por bosque y matorral según el Mapa Forestal
 de España. Tabla aprobada el 2027-01-01, **antes** de compararla con detecciones:
@@ -157,7 +160,35 @@ Reglas fijadas el 2027-01-01, antes de ver los resultados:
   un intervalo del 95 % calculado por semanas.
 - Se informa por separado de junio a septiembre y del resto del año.
 
-- [ ] Ejecutar la prueba con `risk_validation.py`.
+- [x] Ejecutar la prueba con `risk_validation.py`.
+
+**Resultado del 2027-01-01: el FWI pasa y la vegetación no. Se publica solo el FWI.**
+
+| FWI, nivel «Alto» o superior | 2024 (desde el 31 de marzo) | 2025 |
+| --- | ---: | ---: |
+| Días y zonas con detección | 58 | 322 |
+| Parte del tiempo en esos niveles | 6,4 % | 11,1 % |
+| Parte de las detecciones en esos niveles | 39,7 % | 76,4 % |
+| Relación (mínimo exigido: 1,5) | 6,2 | 6,9 |
+
+Agosto de 2025 reúne 238 de las 322 detecciones de ese año. Sin ese mes, la
+relación de 2025 es 6,6.
+
+| Detecciones recogidas señalando el 10 % | FWI solo | Con vegetación |
+| --- | ---: | ---: |
+| 2024 | 48,3 % | 46,6 % |
+| 2025 | 73,0 % | 74,2 % |
+| Los dos años juntos | 72,4 % | 70,3 % |
+| Cada día, los dos años | 26,1 % | 25,8 % |
+
+Límites que la web debe contar:
+
+- Fuera de junio a septiembre el FWI casi nunca llega a «Alto». De las 48
+  detecciones de esos meses, solo 2 estaban en nivel alto. Un nivel bajo en
+  invierno no descarta quemas ni incendios.
+- Parte del acierto se debe a la época del año: distingue mejor los días
+  peligrosos que la zona concreta dentro de un mismo día.
+- Son detecciones de satélite, no incendios confirmados, y 2024 tiene pocas.
 
 Si la vegetación no pasa, se publica solo el FWI. Si el FWI tampoco pasa, no se
 publica y se consulta. Las cifras sirven para comprobar el índice y no se
@@ -165,7 +196,7 @@ presentan como probabilidad.
 
 ### R5. Archivo y servidor
 
-- [ ] Publicar por zona: FWI, nivel, nivel final, motivos, vegetación, hora de
+- [ ] Publicar por zona: FWI, nivel, motivos, vegetación, hora de
   cálculo y versión. Usar un `forecast_scope` nuevo.
 - [ ] Mantener el rechazo de cualquier campo `probability`.
 - [ ] Decidir si la previsión de mañana se recalcula al convertirse en la de hoy.
@@ -179,7 +210,7 @@ Cierre: un archivo incompleto o no válido nunca sustituye al último correcto.
 - [ ] Abrir en riesgo, con selector de hoy y mañana y leyenda de seis niveles
   que no dependa solo del color.
 - [ ] Al pulsar una zona, mostrar el nivel, los motivos en palabras sencillas y
-  si la vegetación lo ha cambiado.
+  la cubierta de bosque y matorral como dato informativo.
 - [ ] Mostrar detecciones y enlace al IRDI, con el aviso de que esta web no es
   una fuente oficial.
 - [ ] Textos en español, gallego e inglés; teclado y móvil.
